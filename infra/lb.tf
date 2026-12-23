@@ -3,7 +3,8 @@
 ###############################################################################
 
 resource "yandex_lb_target_group" "workers" {
-  name = "diplom-workers"
+  name   = "diplom-workers"
+  labels = local.labels
 
   dynamic "target" {
     for_each = { for name, vm in yandex_compute_instance.node : name => vm if var.nodes[name].role == "worker" }
@@ -16,7 +17,8 @@ resource "yandex_lb_target_group" "workers" {
 }
 
 resource "yandex_lb_network_load_balancer" "ingress" {
-  name = "diplom-ingress"
+  name   = "diplom-ingress"
+  labels = local.labels
 
   listener {
     name        = "http"
