@@ -1,0 +1,26 @@
+# Доступ к metadata-сервису на cp-1: 2026-12-24 05:49:58 +07. Запрашивается только id ВМ, токен не читается.
+# До правки (только правило PREROUTING, снято тем же сценарием):
+под в сети ноды (uid 65534): доступна
+на ноде от nobody: доступна
+на ноде от root: доступна
+
+# После правки:
+под в сети ноды (uid 65534): закрыта
+на ноде от nobody: закрыта
+на ноде от root: доступна
+процесс с uid 999: закрыта
+из пода на control plane metadata недоступна (обычный под, k8s/verify.sh)
+
+# id пользователя таймера, правила и запуск таймера после правки:
+uid=48177(diplom-timer) gid=988(diplom-timer) groups=988(diplom-timer)
+-P PREROUTING ACCEPT
+-P OUTPUT ACCEPT
+-A PREROUTING -d 169.254.169.254/32 -j DROP
+-A OUTPUT -d 169.254.169.254/32 -p tcp -m tcp --tcp-flags FIN,SYN,RST,ACK SYN -m owner ! --uid-owner 0 -m owner ! --uid-owner 48177 -j DROP
+Result=success
+ExecMainStartTimestamp=Wed 2026-12-23 22:50:33 UTC
+ExecMainStatus=0
+User=diplom-timer
+2026-12-23T22:50:33+00:00 cp-1 systemd[1]: Starting diplom-start-stopped.service - Запуск остановленных прерываемых ВМ диплома...
+2026-12-23T22:50:33+00:00 cp-1 systemd[1]: diplom-start-stopped.service: Deactivated successfully.
+2026-12-23T22:50:33+00:00 cp-1 systemd[1]: Finished diplom-start-stopped.service - Запуск остановленных прерываемых ВМ диплома.

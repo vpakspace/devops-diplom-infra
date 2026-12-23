@@ -205,9 +205,23 @@
   become: true
   tags: [control_plane]
 
+  vars:
+    # Редкий фиксированный uid: правило iptables сравнивает номера, а системный (например 999)
+    # совпал бы с пользователем из образов контейнеров.
+    start_stopped_uid: 48177
+
   tasks:
     # К control plane подключён сервисный аккаунт (для таймера из последнего play), поэтому
     # подам закрывается metadata-сервис, и сразу: до kubeadm init, пока подов на ноде нет.
+    - name: Пользователь таймера запуска ВМ (ему metadata нужна)
+      tags: [start-stopped]
+      ansible.builtin.user:
+        name: diplom-timer
+        uid: "{{ start_stopped_uid }}"
+        system: true
+        create_home: false
+        shell: /usr/sbin/nologin
+
     - name: Юнит, закрывающий подам metadata-сервис
       tags: [start-stopped]
       ansible.builtin.copy:
@@ -221,10 +235,13 @@
           [Service]
           Type=oneshot
           RemainAfterExit=yes
-          # PREROUTING видит трафик подов, но не самой ноды. Сначала убрать прежнее правило
-          # (если его нет, ошибка игнорируется), чтобы не копить копии.
+          # PREROUTING видит трафик обычных подов, OUTPUT — процессов ноды и подов с hostNetwork.
+          # В OUTPUT соединения открывают только root и пользователь таймера diplom-timer.
+          # Сначала убрать прежние правила (если их нет, ошибка игнорируется), чтобы не копить копии.
           ExecStartPre=-/usr/sbin/iptables -t raw -D PREROUTING -d 169.254.169.254 -j DROP
+          ExecStartPre=-/usr/sbin/iptables -t raw -D OUTPUT -d 169.254.169.254 -p tcp --syn -m owner ! --uid-owner 0 -m owner ! --uid-owner {{ start_stopped_uid }} -j DROP
           ExecStart=/usr/sbin/iptables -t raw -I PREROUTING -d 169.254.169.254 -j DROP
+          ExecStart=/usr/sbin/iptables -t raw -I OUTPUT -d 169.254.169.254 -p tcp --syn -m owner ! --uid-owner 0 -m owner ! --uid-owner {{ start_stopped_uid }} -j DROP
 
           [Install]
           WantedBy=multi-user.target
@@ -457,7 +474,8 @@
             [Service]
             Type=oneshot
             ExecStart=/usr/local/sbin/diplom-start-stopped {{ yc_folder_id }}
-            DynamicUser=yes
+            User=diplom-timer
+            PrivateTmp=yes
             ProtectSystem=strict
             ProtectHome=yes
             NoNewPrivileges=yes
