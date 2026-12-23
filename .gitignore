@@ -1,0 +1,20 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+local.auto.tfvars
+
+# Ansible: генерируется из terraform output
+ansible/inventory.yml
+ansible/kubeconfig
+.venv/
+
+# Ключи сервисных аккаунтов в репозиторий не попадают никогда
+*-key.json
+*.pem
+*.env
+
+# План Terraform содержит переменные в открытом виде
+tfplan*

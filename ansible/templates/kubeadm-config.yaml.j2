@@ -1,0 +1,33 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: {{ internal_ip }}
+nodeRegistration:
+  name: {{ inventory_hostname }}
+  criSocket: {{ cri_socket }}
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: v{{ k8s_version }}
+clusterName: diplom
+apiServer:
+  certSANs:
+    - {{ k8s_apiserver_public_ip }}
+networking:
+  podSubnet: {{ pod_cidr }}
+  serviceSubnet: {{ service_cidr }}
+# По умолчанию controller-manager и scheduler отдают метрики только на 127.0.0.1,
+# и Prometheus с другой ноды их не видит. Порты закрыты снаружи группой
+# безопасности и требуют авторизации.
+controllerManager:
+  extraArgs:
+    - name: bind-address
+      value: 0.0.0.0
+scheduler:
+  extraArgs:
+    - name: bind-address
+      value: 0.0.0.0
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd

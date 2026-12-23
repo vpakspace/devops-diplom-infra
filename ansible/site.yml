@@ -1,0 +1,388 @@
+---
+###############################################################################
+# 1. Все ноды: модули и sysctl, containerd, kubelet + kubeadm
+###############################################################################
+- name: Подготовка нод
+  hosts: all
+  become: true
+  gather_facts: false
+  tags: [prepare]
+
+  tasks:
+    - name: Ждём доступности SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    # Пока cloud-init не закончил, apt может быть занят.
+    - name: Ждём окончания cloud-init
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: cloud_init.rc not in [0, 2]  # 2 — завершён с предупреждениями
+      register: cloud_init
+
+    - name: Собираем факты
+      ansible.builtin.setup:
+
+    - name: Проверяем cgroup v2 и отсутствие свопа (требования kubelet)
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution_release'] == 'noble'
+          - ansible_facts['swaptotal_mb'] == 0
+        fail_msg: "Ожидается Ubuntu 24.04 без свопа (там cgroup v2 по умолчанию)"
+        quiet: true
+
+    - name: Модули ядра для containerd и сети подов
+      ansible.builtin.copy:
+        dest: /etc/modules-load.d/k8s.conf
+        content: |
+          overlay
+          br_netfilter
+        mode: "0644"
+
+    - name: Загружаем модули сейчас, не дожидаясь перезагрузки
+      ansible.builtin.command: "modprobe {{ item }}"
+      loop: [overlay, br_netfilter]
+      changed_when: false
+
+    - name: Sysctl для маршрутизации трафика подов
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-k8s.conf
+        content: |
+          net.ipv4.ip_forward = 1
+          net.bridge.bridge-nf-call-iptables = 1
+          net.bridge.bridge-nf-call-ip6tables = 1
+        mode: "0644"
+
+    # Не handler: после сбоя play handler не вызывается повторно, а sysctl --system
+    # безопасно выполнять при каждом запуске.
+    - name: Применяем sysctl
+      ansible.builtin.command: sysctl --system
+      changed_when: false
+
+    - name: Каталог для настроек journald
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        mode: "0755"
+
+    - name: Ограничиваем журнал systemd (диск control plane — 10 ГБ)
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/size.conf
+        content: |
+          [Journal]
+          SystemMaxUse=200M
+        mode: "0644"
+      register: journald_conf
+
+    - name: Перезапускаем journald после изменения лимита
+      ansible.builtin.service:
+        name: systemd-journald
+        state: restarted
+      when: journald_conf is changed  # noqa: no-handler
+
+    - name: Базовые пакеты для HTTPS-репозиториев
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, gnupg]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 300
+
+    - name: Каталог для ключей репозиториев
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Ключ репозитория Docker (в нём containerd.io)
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Репозиторий Docker
+      ansible.builtin.apt_repository:
+        repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable"
+        filename: docker
+
+    - name: Ключ репозитория Kubernetes
+      ansible.builtin.get_url:
+        url: "https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/Release.key"
+        dest: /etc/apt/keyrings/kubernetes.asc
+        mode: "0644"
+
+    - name: Репозиторий Kubernetes
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/ /"
+        filename: kubernetes
+
+    - name: Ставим containerd, kubelet, kubeadm и crictl закреплённых версий
+      ansible.builtin.apt:
+        name:
+          - "containerd.io={{ containerd_version }}"
+          - "kubelet={{ k8s_pkg_version }}"
+          - "kubeadm={{ k8s_pkg_version }}"
+          - "cri-tools={{ cri_tools_version }}"
+        state: present
+        update_cache: true
+        allow_downgrade: true
+        lock_timeout: 300
+      register: apt_install
+      until: apt_install is succeeded
+      retries: 20
+      delay: 15
+
+    - name: Фиксируем версии пакетов (hold)
+      ansible.builtin.dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop: [containerd.io, kubelet, kubeadm, cri-tools]
+
+    - name: Версия pause-образа для этой версии Kubernetes
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail;
+          kubeadm config images list --kubernetes-version v{{ k8s_version }} | awk -F: '/pause/{print $2}'
+        executable: /bin/bash
+      register: pause_tag
+      changed_when: false
+
+    # Пакет containerd.io кладёт config.toml с disabled_plugins = ["cri"], поэтому
+    # конфиг строится заново из стандартного: systemd cgroup driver и pause от kubeadm.
+    - name: Стандартная конфигурация containerd
+      ansible.builtin.command: containerd config default
+      register: containerd_default
+      changed_when: false
+
+    - name: Пишем config.toml
+      ansible.builtin.copy:
+        dest: /etc/containerd/config.toml
+        content: |
+          {{ containerd_default.stdout
+             | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true')
+             | regex_replace("sandbox = '[^']*'", "sandbox = 'registry.k8s.io/pause:" ~ pause_tag.stdout ~ "'") }}
+        mode: "0644"
+      notify: Перезапустить containerd
+
+    - name: crictl работает с containerd без параметров
+      ansible.builtin.copy:
+        dest: /etc/crictl.yaml
+        content: |
+          runtime-endpoint: {{ cri_socket }}
+        mode: "0644"
+
+    - name: Перезапуск containerd сразу, до следующих задач
+      ansible.builtin.meta: flush_handlers
+
+    - name: containerd запущен и включён
+      ansible.builtin.service:
+        name: containerd
+        state: started
+        enabled: true
+
+    # SystemdCgroup спрашиваем у работающего containerd. Pause-образ в containerd 2.x
+    # относится к плагину images и в crictl info не виден — берём из config dump.
+    - name: Конфиг действует (systemd cgroup, pause как у kubeadm)
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail;
+          crictl info | grep -q '"SystemdCgroup": true' &&
+          containerd config dump | grep -qF "sandbox = 'registry.k8s.io/pause:{{ pause_tag.stdout }}'"
+        executable: /bin/bash
+      changed_when: false
+
+  handlers:
+    - name: Перезапустить containerd
+      ansible.builtin.service:
+        name: containerd
+        state: restarted
+
+###############################################################################
+# 2. Control plane: kubeadm init (stacked etcd) и flannel
+###############################################################################
+- name: Control plane
+  hosts: control_plane
+  become: true
+  tags: [control_plane]
+
+  tasks:
+    - name: Ставим kubectl
+      ansible.builtin.apt:
+        name: "kubectl={{ k8s_pkg_version }}"
+        state: present
+        allow_downgrade: true
+        lock_timeout: 300
+
+    - name: Фиксируем версию kubectl (hold)
+      ansible.builtin.dpkg_selections:
+        name: kubectl
+        selection: hold
+
+    - name: Конфигурация kubeadm
+      ansible.builtin.template:
+        src: kubeadm-config.yaml.j2
+        dest: /etc/kubernetes/kubeadm-config.yaml
+        mode: "0600"
+
+    # admin.conf появляется до конца init: без сброса после сбоя повторный прогон
+    # пропустил бы этот шаг из-за creates и не восстановил бы кластер.
+    - name: kubeadm init
+      block:
+        - name: Запускаем kubeadm init
+          ansible.builtin.command:
+            cmd: kubeadm init --config /etc/kubernetes/kubeadm-config.yaml
+            creates: /etc/kubernetes/admin.conf
+          register: kubeadm_init
+          async: 1800
+          poll: 10
+      rescue:
+        - name: Сбрасываем недоделанный init
+          ansible.builtin.command: kubeadm reset --force --cri-socket {{ cri_socket }}
+          changed_when: true
+
+        - name: Останавливаемся с выводом ошибки
+          ansible.builtin.fail:
+            msg: "kubeadm init не удался, нода сброшена: {{ ansible_failed_result.stderr | default(ansible_failed_result.msg) }}"
+
+    - name: Сохраняем вывод kubeadm init в logs/ (без токена и хэша CA)
+      ansible.builtin.copy:
+        content: |
+          {{ kubeadm_init.stdout
+             | regex_replace('[a-z0-9]{6}[.][a-z0-9]{16}', '<TOKEN>')
+             | regex_replace('sha256:[0-9a-f]{64}', 'sha256:<HASH>') }}
+        dest: "{{ playbook_dir }}/../logs/kubeadm-init.log"
+        mode: "0644"
+      delegate_to: localhost
+      become: false
+      when: kubeadm_init is changed  # noqa: no-handler
+
+    - name: Каталог ~/.kube пользователя
+      ansible.builtin.file:
+        path: "/home/{{ ansible_user }}/.kube"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0750"
+
+    - name: kubeconfig пользователю ansible
+      ansible.builtin.copy:
+        src: /etc/kubernetes/admin.conf
+        dest: "/home/{{ ansible_user }}/.kube/config"
+        remote_src: true
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: "0600"
+
+    - name: Манифест flannel
+      ansible.builtin.copy:
+        src: kube-flannel.yml
+        dest: /etc/kubernetes/kube-flannel.yml
+        mode: "0644"
+
+    - name: Применяем flannel
+      ansible.builtin.command: kubectl apply -f /etc/kubernetes/kube-flannel.yml
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+      register: flannel_apply
+      changed_when: "'created' in flannel_apply.stdout or 'configured' in flannel_apply.stdout"
+
+    - name: Читаем admin.conf для машины администратора
+      ansible.builtin.slurp:
+        src: /etc/kubernetes/admin.conf
+      register: admin_conf
+      no_log: true
+
+    - name: Кладём kubeconfig в ansible/kubeconfig (API по публичному адресу)
+      ansible.builtin.copy:
+        content: "{{ admin_conf.content | b64decode | regex_replace('server: https://[^\\n]+', 'server: https://' ~ k8s_apiserver_public_ip ~ ':6443') }}"
+        dest: "{{ playbook_dir }}/kubeconfig"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
+      no_log: true
+
+###############################################################################
+# 3. Worker'ы: kubeadm join
+###############################################################################
+- name: Присоединение worker'ов
+  hosts: workers
+  become: true
+  tags: [workers]
+
+  tasks:
+    - name: Токен и команда join (одна на всех)
+      ansible.builtin.command: kubeadm token create --print-join-command
+      delegate_to: "{{ groups['control_plane'][0] }}"
+      run_once: true  # noqa: run-once[task]
+      register: join_command
+      changed_when: true
+      no_log: true # в команде токен; при -v он тоже не должен попасть в лог
+
+    - name: kubeadm join
+      block:
+        - name: Присоединяем ноду
+          ansible.builtin.command:
+            cmd: >-
+              {{ join_command.stdout }}
+              --node-name={{ inventory_hostname }}
+              --cri-socket={{ cri_socket }}
+            creates: /etc/kubernetes/kubelet.conf
+          async: 900
+          poll: 10
+          no_log: true
+      rescue:
+        - name: Сбрасываем недоделанный join
+          ansible.builtin.command: kubeadm reset --force --cri-socket {{ cri_socket }}
+          changed_when: true
+
+        - name: Останавливаемся
+          ansible.builtin.fail:
+            msg: "kubeadm join не удался, нода сброшена; причина — в journalctl -u kubelet на ноде"
+
+    # Метка нужна nodeSelector'у Traefik, поэтому ставится здесь, а не в проверках.
+    - name: Роль worker
+      ansible.builtin.command: kubectl label node {{ inventory_hostname }} node-role.kubernetes.io/worker= --overwrite
+      delegate_to: "{{ groups['control_plane'][0] }}"
+      environment:
+        KUBECONFIG: /etc/kubernetes/admin.conf
+      register: label_out
+      until: label_out is succeeded
+      retries: 30
+      delay: 5
+      changed_when: "'not labeled' not in label_out.stdout"
+
+###############################################################################
+# 4. Проверка
+###############################################################################
+- name: Проверка кластера
+  hosts: control_plane
+  gather_facts: false
+  tags: [verify]
+  environment:
+    KUBECONFIG: "/home/{{ ansible_user }}/.kube/config"
+
+  tasks:
+    - name: Ждём, пока все ноды станут Ready
+      ansible.builtin.command: kubectl get nodes --no-headers
+      register: nodes_out
+      until: (nodes_out.stdout_lines | select('search', ' Ready ') | list | length) == (groups['all'] | length)
+      retries: 40
+      delay: 15
+      changed_when: false
+
+    - name: Все системные поды запущены
+      ansible.builtin.command: kubectl get pods -A --no-headers
+      register: pods_out
+      until: (pods_out.stdout_lines | reject('search', ' (Running|Completed) ') | list | length) == 0
+      retries: 40
+      delay: 10
+      changed_when: false
+
+    - name: Список нод с ролями
+      ansible.builtin.command: kubectl get nodes -o wide
+      register: nodes_final
+      changed_when: false
+
+    - name: Итог
+      ansible.builtin.debug:
+        msg: "{{ nodes_final.stdout_lines + [''] + pods_out.stdout_lines }}"

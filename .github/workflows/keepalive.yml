@@ -1,0 +1,44 @@
+# Прерываемые worker'ы облако останавливает не позже чем через сутки. Этот запуск
+# по расписанию поднимает остановленные ВМ диплома. Включается переменной
+# репозитория KEEPALIVE=true (на время проверки), выключается KEEPALIVE=false.
+name: keepalive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  start-stopped:
+    if: vars.KEEPALIVE == 'true'
+    runs-on: ubuntu-latest
+    env:
+      FOLDER_ID: b1gabvo7h0vqf8vkt52s
+    steps:
+      - name: Установить yc CLI
+        run: curl -sSfL https://storage.yandexcloud.net/yandexcloud-yc/install.sh | bash -s -- -i "$HOME/yc" -n
+
+      - name: Запустить остановленные ВМ
+        shell: bash
+        env:
+          YC_OPERATOR_KEY: ${{ secrets.YC_OPERATOR_KEY }}
+        run: |
+          key="$RUNNER_TEMP/operator-sa-key.json"
+          install -m 600 /dev/null "$key"
+          printf '%s' "$YC_OPERATOR_KEY" > "$key"
+          yc="$HOME/yc/bin/yc"
+          "$yc" config profile create ci >/dev/null
+          "$yc" config set service-account-key "$key"
+          "$yc" compute instance list --folder-id "$FOLDER_ID" --format json |
+            jq -r '.[] | select(.labels.project == "diplom" and .status == "STOPPED") | "\(.id) \(.name)"' |
+            while read -r id name; do
+              echo "запускаю $name"
+              "$yc" compute instance start "$id"
+            done
+          rm -f "$key"

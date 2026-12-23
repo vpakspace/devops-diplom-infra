@@ -1,0 +1,13 @@
+#cloud-config
+# Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+# без привязки к группе дистрибутива.
+users:
+  - name: ${username}
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+# Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+package_update: false
+package_upgrade: false

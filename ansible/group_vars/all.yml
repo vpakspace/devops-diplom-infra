@@ -1,0 +1,15 @@
+---
+# Версии закреплены: прогон воспроизводим, а kubeadm/kubelet/kubectl не обновятся
+# сами при очередном apt upgrade (поэтому ещё и hold).
+# Kubernetes 1.37, а не 1.38: в таблице совместимости kube-prometheus 0.19 — по 1.37.
+k8s_minor: "1.37"
+k8s_version: "1.37.4"
+k8s_pkg_version: "1.37.4-1.1"
+cri_tools_version: "1.37.0-1.2"
+containerd_version: "2.4.3-1~ubuntu.24.04~noble"
+
+# Сети внутри кластера не пересекаются с 10.10.0.0/16 (подсети ВМ).
+pod_cidr: "10.244.0.0/16"   # совпадает с Network в files/kube-flannel.yml
+service_cidr: "10.96.0.0/12"
+
+cri_socket: "unix:///run/containerd/containerd.sock"

@@ -1,0 +1,106 @@
+yandex_vpc_address.control_plane: Creating...
+yandex_vpc_gateway.nat: Creating...
+yandex_vpc_address.ingress: Creating...
+yandex_vpc_network.diplom: Creating...
+yandex_vpc_gateway.nat: Creation complete after 2s [id=enpkq1eljl27gv8vn264]
+yandex_vpc_address.control_plane: Creation complete after 3s [id=e9bncs2lck3kjstdh8f3]
+yandex_vpc_address.ingress: Creation complete after 4s [id=e9brr540ld4kfq1hri12]
+yandex_vpc_network.diplom: Creation complete after 4s [id=enpr6lv80bu6sgnligo0]
+yandex_vpc_route_table.nat: Creating...
+yandex_vpc_security_group.nodes: Creating...
+yandex_vpc_route_table.nat: Creation complete after 1s [id=enp14f23av23lv2e6e4i]
+yandex_vpc_subnet.diplom["ru-central1-a"]: Creating...
+yandex_vpc_subnet.diplom["ru-central1-d"]: Creating...
+yandex_vpc_subnet.diplom["ru-central1-e"]: Creating...
+yandex_vpc_subnet.diplom["ru-central1-a"]: Creation complete after 1s [id=e9bhmfc7t7qvs5i1m7tu]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Creation complete after 2s [id=fl8ke84nqjl684e6og8k]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Creation complete after 2s [id=ajcro5b3u2ijcfc8ovgg]
+yandex_vpc_security_group.nodes: Creation complete after 3s [id=enpi7e792ob749vcp5d6]
+yandex_compute_instance.node["cp-1"]: Creating...
+yandex_compute_instance.node["worker-2"]: Creating...
+yandex_compute_instance.node["worker-1"]: Creating...
+yandex_compute_instance.node["cp-1"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["cp-1"]: Creation complete after 42s [id=fhmmtgpq7iltos2fokb5]
+yandex_compute_instance.node["worker-2"]: Creation complete after 43s [id=bg0qd496or8qk1ud52cn]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m50s elapsed]
+yandex_compute_instance.node["worker-1"]: Creation complete after 50s [id=fv4dkcjl3ltr00hr0ggh]
+yandex_lb_target_group.workers: Creating...
+yandex_lb_target_group.workers: Creation complete after 4s [id=enpqae4bqm1ukq6piop2]
+yandex_lb_network_load_balancer.ingress: Creating...
+yandex_lb_network_load_balancer.ingress: Creation complete after 4s [id=enp7fvgoss3957bu5h8p]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 14 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_url = "http://89.169.144.54/"
+control_plane_public_ip = "89.169.159.170"
+folder_id = "b1gabvo7h0vqf8vkt52s"
+grafana_url = "http://89.169.144.54/grafana/"
+ingress_ip = "89.169.144.54"
+inventory = <<EOT
+---
+# Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+# Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+all:
+  vars:
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+    k8s_apiserver_public_ip: 89.169.159.170
+    # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+    ansible_ssh_common_args: >-
+      -o StrictHostKeyChecking=accept-new
+      -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+  children:
+    control_plane:
+      hosts:
+        cp-1:
+          ansible_host: 89.169.159.170
+          internal_ip: 10.10.1.4
+    workers:
+      vars:
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.159.170"
+      hosts:
+        worker-1:
+          ansible_host: 10.10.2.5
+          internal_ip: 10.10.2.5
+        worker-2:
+          ansible_host: 10.10.3.21
+          internal_ip: 10.10.3.21
+
+EOT
+nodes = {
+  "cp-1" = {
+    "internal_ip" = "10.10.1.4"
+    "public_ip" = "89.169.159.170"
+    "role" = "control-plane"
+    "zone" = "ru-central1-a"
+  }
+  "worker-1" = {
+    "internal_ip" = "10.10.2.5"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-d"
+  }
+  "worker-2" = {
+    "internal_ip" = "10.10.3.21"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-e"
+  }
+}
