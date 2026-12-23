@@ -16,6 +16,9 @@ resource "yandex_compute_instance" "node" {
   zone                      = each.value.zone
   allow_stopping_for_update = true
 
+  # Только control plane: её таймер поднимает остановленные прерываемые worker'ы.
+  service_account_id = each.value.role == "control-plane" ? var.node_operator_sa_id : null
+
   # По метке project скрипт запуска остановленных ВМ находит ноды диплома.
   labels = merge(local.labels, {
     role = each.value.role

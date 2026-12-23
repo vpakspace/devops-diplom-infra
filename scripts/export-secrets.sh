@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../bootstrap"
 dir="${DIPLOM_SECRETS:-$HOME/.yc/diplom}"
 mkdir -p "$dir"
 
-for sa in terraform ci operator; do
+for sa in terraform ci; do
   terraform output -json sa_keys |
     python3 -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$sa" > "$dir/$sa-sa-key.json"
 done

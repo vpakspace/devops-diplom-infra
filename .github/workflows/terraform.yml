@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ["infra/**", ".github/workflows/terraform.yml"]
+    paths: ["infra/**", "ansible/**", "tests/**", ".github/workflows/terraform.yml"]
   workflow_dispatch:
 
 permissions:
@@ -50,6 +50,11 @@ jobs:
         with:
           terraform_version: 1.12.2
           terraform_wrapper: false
+
+      - name: Тесты скриптов
+        run: python3 -m unittest discover -s ../tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
 
       - name: fmt
         run: terraform fmt -check -recursive -diff

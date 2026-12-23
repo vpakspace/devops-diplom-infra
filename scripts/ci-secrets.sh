@@ -13,7 +13,6 @@ sec="${DIPLOM_SECRETS:-$HOME/.yc/diplom}"
 . "$sec/s3.env"
 
 gh secret set YC_SA_KEY -R "$infra_repo" < "$sec/terraform-sa-key.json"
-gh secret set YC_OPERATOR_KEY -R "$infra_repo" < "$sec/operator-sa-key.json"
 printf '%s' "$AWS_ACCESS_KEY_ID" | gh secret set TF_STATE_ACCESS_KEY -R "$infra_repo"
 printf '%s' "$AWS_SECRET_ACCESS_KEY" | gh secret set TF_STATE_SECRET_KEY -R "$infra_repo"
 sed -n 's/^admin_cidr *= *"\(.*\)"/\1/p' infra/local.auto.tfvars | tr -d '\n' |
@@ -28,7 +27,8 @@ fi
 
 gh variable set YC_REGISTRY_ID -R "$app_repo" -b "$(terraform -chdir=bootstrap output -raw registry_id)"
 ingress_ip=$(terraform -chdir=infra output -raw ingress_ip 2>/dev/null || true)
-[ -n "$ingress_ip" ] && gh variable set INGRESS_IP -R "$app_repo" -b "$ingress_ip"
+# При пустом state terraform output -raw пишет предупреждение в stdout с кодом 0.
+[[ "$ingress_ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]] && gh variable set INGRESS_IP -R "$app_repo" -b "$ingress_ip"
 
 gh secret list -R "$infra_repo"
 gh secret list -R "$app_repo"

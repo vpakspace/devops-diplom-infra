@@ -4,7 +4,6 @@ locals {
     for name, key in {
       terraform = yandex_iam_service_account_key.terraform
       ci        = yandex_iam_service_account_key.ci
-      operator  = yandex_iam_service_account_key.operator
       } : name => jsonencode({
         id                 = key.id
         service_account_id = key.service_account_id
@@ -19,6 +18,11 @@ locals {
 output "bucket_name" {
   description = "Бакет для state основной конфигурации (вписывается в infra/backend.tf)"
   value       = yandex_storage_bucket.tfstate.bucket
+}
+
+output "operator_sa_id" {
+  description = "ID аккаунта diplom-operator (вписывается в infra/terraform.tfvars)"
+  value       = yandex_iam_service_account.operator.id
 }
 
 output "registry_id" {

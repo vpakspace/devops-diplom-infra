@@ -54,10 +54,18 @@ resource "yandex_iam_service_account" "ci" {
   description = "GitHub Actions приложения: push образов"
 }
 
-# Перезапуск остановленных прерываемых ВМ по расписанию.
+# Перезапуск остановленных прерываемых ВМ: таймер на control plane и GitHub Actions.
 resource "yandex_iam_service_account" "operator" {
   name        = "${var.prefix}-operator"
-  description = "GitHub Actions: запуск остановленных прерываемых ВМ"
+  description = "Запуск остановленных прерываемых ВМ"
+}
+
+# Чтобы Terraform мог подключить этот аккаунт к control plane. Роль выдана на сам
+# аккаунт, а не на каталог.
+resource "yandex_iam_service_account_iam_member" "terraform_uses_operator" {
+  service_account_id = yandex_iam_service_account.operator.id
+  role               = "iam.serviceAccounts.user"
+  member             = "serviceAccount:${yandex_iam_service_account.terraform.id}"
 }
 
 resource "yandex_resourcemanager_folder_iam_member" "operator" {
@@ -88,11 +96,6 @@ resource "yandex_iam_service_account_key" "terraform" {
 resource "yandex_iam_service_account_key" "ci" {
   service_account_id = yandex_iam_service_account.ci.id
   description        = "docker login в cr.yandex из GitHub Actions"
-}
-
-resource "yandex_iam_service_account_key" "operator" {
-  service_account_id = yandex_iam_service_account.operator.id
-  description        = "Запуск ВМ по расписанию"
 }
 
 ###############################################################################

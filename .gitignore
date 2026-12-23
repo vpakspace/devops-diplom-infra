@@ -18,3 +18,6 @@ ansible/kubeconfig
 
 # План Terraform содержит переменные в открытом виде
 tfplan*
+
+# Python
+__pycache__/

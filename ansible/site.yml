@@ -164,7 +164,7 @@
         mode: "0644"
       notify: Перезапустить containerd
 
-    - name: crictl работает с containerd без параметров
+    - name: Настройка crictl на containerd
       ansible.builtin.copy:
         dest: /etc/crictl.yaml
         content: |
@@ -174,7 +174,7 @@
     - name: Перезапуск containerd сразу, до следующих задач
       ansible.builtin.meta: flush_handlers
 
-    - name: containerd запущен и включён
+    - name: Служба containerd запущена и включена
       ansible.builtin.service:
         name: containerd
         state: started
@@ -226,7 +226,7 @@
 
     # admin.conf появляется до конца init: без сброса после сбоя повторный прогон
     # пропустил бы этот шаг из-за creates и не восстановил бы кластер.
-    - name: kubeadm init
+    - name: Инициализация control plane (kubeadm init)
       block:
         - name: Запускаем kubeadm init
           ansible.builtin.command:
@@ -264,7 +264,7 @@
         group: "{{ ansible_user }}"
         mode: "0750"
 
-    - name: kubeconfig пользователю ansible
+    - name: Файл kubeconfig пользователю ansible
       ansible.builtin.copy:
         src: /etc/kubernetes/admin.conf
         dest: "/home/{{ ansible_user }}/.kube/config"
@@ -318,7 +318,7 @@
       changed_when: true
       no_log: true # в команде токен; при -v он тоже не должен попасть в лог
 
-    - name: kubeadm join
+    - name: Присоединение к кластеру (kubeadm join)
       block:
         - name: Присоединяем ноду
           ansible.builtin.command:
@@ -339,7 +339,7 @@
           ansible.builtin.fail:
             msg: "kubeadm join не удался, нода сброшена; причина — в journalctl -u kubelet на ноде"
 
-    # Метка нужна nodeSelector'у Traefik, поэтому ставится здесь, а не в проверках.
+    # Метка роли видна в kubectl get nodes.
     - name: Роль worker
       ansible.builtin.command: kubectl label node {{ inventory_hostname }} node-role.kubernetes.io/worker= --overwrite
       delegate_to: "{{ groups['control_plane'][0] }}"
@@ -386,3 +386,101 @@
     - name: Итог
       ansible.builtin.debug:
         msg: "{{ nodes_final.stdout_lines + [''] + pods_out.stdout_lines }}"
+
+###############################################################################
+# 5. Control plane: таймер, запускающий остановленные прерываемые ВМ
+#
+# Расписание GitHub Actions срабатывает нерегулярно, а control plane не прерываемая
+# и всегда включена. Выключить: systemctl disable --now diplom-start-stopped.timer
+#
+# Ради этого к control plane подключён сервисный аккаунт, поэтому подам закрыт
+# доступ к metadata-сервису: иначе токен получил бы и открытый в интернет Traefik.
+###############################################################################
+- name: Запуск остановленных прерываемых ВМ
+  hosts: control_plane
+  become: true
+  gather_facts: false
+  tags: [start-stopped]
+
+  tasks:
+    - name: Юнит, закрывающий подам metadata-сервис
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/diplom-block-metadata.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Поды не получают доступ к metadata-сервису ВМ
+          Before=kubelet.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          # сначала убрать прежнее правило (если его нет, ошибка игнорируется), чтобы не копить копии
+          ExecStartPre=-/usr/sbin/iptables -t raw -D PREROUTING -s {{ pod_cidr }} -d 169.254.169.254 -j DROP
+          ExecStart=/usr/sbin/iptables -t raw -I PREROUTING -s {{ pod_cidr }} -d 169.254.169.254 -j DROP
+
+          [Install]
+          WantedBy=multi-user.target
+      register: block_unit
+
+    - name: Metadata из подов закрыта
+      ansible.builtin.systemd_service:
+        name: diplom-block-metadata.service
+        enabled: true
+        state: "{{ 'restarted' if block_unit is changed else 'started' }}"
+        daemon_reload: "{{ block_unit is changed }}"
+
+    - name: Скрипт запуска
+      ansible.builtin.copy:
+        src: start_stopped.py
+        dest: /usr/local/sbin/diplom-start-stopped
+        mode: "0755"
+
+    - name: Юниты systemd
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ item.name }}"
+        content: "{{ item.content }}"
+        mode: "0644"
+      loop:
+        - name: diplom-start-stopped.service
+          content: |
+            [Unit]
+            Description=Запуск остановленных прерываемых ВМ диплома
+            After=network-online.target
+            Wants=network-online.target
+
+            [Service]
+            Type=oneshot
+            ExecStart=/usr/local/sbin/diplom-start-stopped {{ yc_folder_id }}
+            DynamicUser=yes
+            ProtectSystem=strict
+            ProtectHome=yes
+            NoNewPrivileges=yes
+        - name: diplom-start-stopped.timer
+          content: |
+            [Unit]
+            Description=Проверка остановленных ВМ каждые 5 минут
+
+            [Timer]
+            OnBootSec=1min
+            OnUnitActiveSec=5min
+            AccuracySec=10s
+
+            [Install]
+            WantedBy=timers.target
+      loop_control:
+        label: "{{ item.name }}"
+      register: units
+
+    - name: Таймер включён
+      ansible.builtin.systemd_service:
+        name: diplom-start-stopped.timer
+        enabled: true
+        state: started
+        daemon_reload: "{{ units is changed }}"
+
+    - name: Запуск проходит (токен из metadata и доступ к API)
+      ansible.builtin.systemd_service:
+        name: diplom-start-stopped.service
+        state: started
+      changed_when: false

@@ -24,6 +24,11 @@ variable "ssh_public_key" {
   description = "Открытый ключ пользователя ansible на всех нодах"
 }
 
+variable "node_operator_sa_id" {
+  type        = string
+  description = "Сервисный аккаунт control plane: таймер на ней запускает остановленные ВМ (bootstrap output operator_sa_id)"
+}
+
 variable "image_family" {
   type        = string
   default     = "ubuntu-2404-lts"

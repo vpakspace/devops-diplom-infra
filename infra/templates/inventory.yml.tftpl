@@ -6,6 +6,7 @@ all:
     ansible_user: ansible
     ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
     k8s_apiserver_public_ip: ${control_plane_ip}
+    yc_folder_id: ${folder_id}
     # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
     ansible_ssh_common_args: >-
       -o StrictHostKeyChecking=accept-new

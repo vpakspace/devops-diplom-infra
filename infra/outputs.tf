@@ -44,5 +44,6 @@ output "inventory" {
     control_plane    = { for name, n in local.nodes : name => n if n.role == "control-plane" }
     workers          = { for name, n in local.nodes : name => n if n.role == "worker" }
     control_plane_ip = local.control_plane_ip
+    folder_id        = var.folder_id
   })
 }
