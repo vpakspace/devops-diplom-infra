@@ -17,10 +17,9 @@ resource "yandex_compute_instance" "node" {
   allow_stopping_for_update = true
 
   # По метке project скрипт запуска остановленных ВМ находит ноды диплома.
-  labels = {
-    project = "diplom"
-    role    = each.value.role
-  }
+  labels = merge(local.labels, {
+    role = each.value.role
+  })
 
   resources {
     cores         = each.value.cores

@@ -4,16 +4,19 @@
 
 resource "yandex_vpc_network" "diplom" {
   name        = "diplom"
+  labels      = local.labels
   description = "Дипломный кластер Kubernetes"
 }
 
 resource "yandex_vpc_gateway" "nat" {
-  name = "diplom-nat"
+  name   = "diplom-nat"
+  labels = local.labels
   shared_egress_gateway {}
 }
 
 resource "yandex_vpc_route_table" "nat" {
   name       = "diplom-nat"
+  labels     = local.labels
   network_id = yandex_vpc_network.diplom.id
 
   static_route {
@@ -26,6 +29,7 @@ resource "yandex_vpc_subnet" "diplom" {
   for_each = var.subnets
 
   name           = "diplom-${trimprefix(each.key, "ru-central1-")}"
+  labels         = local.labels
   zone           = each.key
   network_id     = yandex_vpc_network.diplom.id
   v4_cidr_blocks = [each.value.cidr]
@@ -34,7 +38,8 @@ resource "yandex_vpc_subnet" "diplom" {
 
 # Статические адреса: переживают остановку ВМ, ссылки и kubeconfig не меняются.
 resource "yandex_vpc_address" "control_plane" {
-  name = "diplom-control-plane"
+  name   = "diplom-control-plane"
+  labels = local.labels
 
   external_ipv4_address {
     zone_id = "ru-central1-a"
@@ -42,7 +47,8 @@ resource "yandex_vpc_address" "control_plane" {
 }
 
 resource "yandex_vpc_address" "ingress" {
-  name = "diplom-ingress"
+  name   = "diplom-ingress"
+  labels = local.labels
 
   external_ipv4_address {
     zone_id = "ru-central1-a"
@@ -60,6 +66,7 @@ resource "yandex_vpc_address" "ingress" {
 
 resource "yandex_vpc_security_group" "nodes" {
   name        = "diplom-nodes"
+  labels      = local.labels
   description = "SSH с машины администратора, API, HTTP; внутри группы всё"
   network_id  = yandex_vpc_network.diplom.id
 
