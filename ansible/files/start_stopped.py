@@ -6,6 +6,7 @@ diplom-operator с ролью compute.operator), поэтому ключей н�
 """
 import json
 import sys
+import urllib.parse
 import urllib.request
 
 TOKEN_URL = "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token"
@@ -21,16 +22,13 @@ def request(url, method="GET", headers=None):
 
 
 def instances(folder_id, auth, call):
-    page_token = ""
+    query = {"folderId": folder_id, "pageSize": 100}
     while True:
-        url = f"{API}?folderId={folder_id}&pageSize=100"
-        if page_token:
-            url += f"&pageToken={page_token}"
-        page = call(url, headers=auth)
+        page = call(f"{API}?{urllib.parse.urlencode(query)}", headers=auth)
         yield from page.get("instances", [])
-        page_token = page.get("nextPageToken")
-        if not page_token:
+        if not page.get("nextPageToken"):
             return
+        query["pageToken"] = page["nextPageToken"]
 
 
 def run(folder_id, call=request):

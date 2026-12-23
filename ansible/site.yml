@@ -206,6 +206,38 @@
   tags: [control_plane]
 
   tasks:
+    # К control plane подключён сервисный аккаунт (для таймера из последнего play), поэтому
+    # подам закрывается metadata-сервис, и сразу: до kubeadm init, пока подов на ноде нет.
+    - name: Юнит, закрывающий подам metadata-сервис
+      tags: [start-stopped]
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/diplom-block-metadata.service
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=Поды не получают доступ к metadata-сервису ВМ
+          Before=kubelet.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          # PREROUTING видит трафик подов, но не самой ноды. Сначала убрать прежнее правило
+          # (если его нет, ошибка игнорируется), чтобы не копить копии.
+          ExecStartPre=-/usr/sbin/iptables -t raw -D PREROUTING -d 169.254.169.254 -j DROP
+          ExecStart=/usr/sbin/iptables -t raw -I PREROUTING -d 169.254.169.254 -j DROP
+
+          [Install]
+          WantedBy=multi-user.target
+      register: block_unit
+
+    - name: Metadata из подов закрыта
+      tags: [start-stopped]
+      ansible.builtin.systemd_service:
+        name: diplom-block-metadata.service
+        enabled: true
+        state: "{{ 'restarted' if block_unit is changed else 'started' }}"
+        daemon_reload: "{{ block_unit is changed }}"
+
     - name: Ставим kubectl
       ansible.builtin.apt:
         name: "kubectl={{ k8s_pkg_version }}"
@@ -393,8 +425,8 @@
 # Расписание GitHub Actions срабатывает нерегулярно, а control plane не прерываемая
 # и всегда включена. Выключить: systemctl disable --now diplom-start-stopped.timer
 #
-# Ради этого к control plane подключён сервисный аккаунт, поэтому подам закрыт
-# доступ к metadata-сервису: иначе токен получил бы и открытый в интернет Traefik.
+# Ради этого к control plane подключён сервисный аккаунт. Подам metadata-сервис
+# закрыт в начале play «Control plane»: иначе токен получил бы и Traefik.
 ###############################################################################
 - name: Запуск остановленных прерываемых ВМ
   hosts: control_plane
@@ -403,33 +435,6 @@
   tags: [start-stopped]
 
   tasks:
-    - name: Юнит, закрывающий подам metadata-сервис
-      ansible.builtin.copy:
-        dest: /etc/systemd/system/diplom-block-metadata.service
-        mode: "0644"
-        content: |
-          [Unit]
-          Description=Поды не получают доступ к metadata-сервису ВМ
-          Before=kubelet.service
-
-          [Service]
-          Type=oneshot
-          RemainAfterExit=yes
-          # сначала убрать прежнее правило (если его нет, ошибка игнорируется), чтобы не копить копии
-          ExecStartPre=-/usr/sbin/iptables -t raw -D PREROUTING -s {{ pod_cidr }} -d 169.254.169.254 -j DROP
-          ExecStart=/usr/sbin/iptables -t raw -I PREROUTING -s {{ pod_cidr }} -d 169.254.169.254 -j DROP
-
-          [Install]
-          WantedBy=multi-user.target
-      register: block_unit
-
-    - name: Metadata из подов закрыта
-      ansible.builtin.systemd_service:
-        name: diplom-block-metadata.service
-        enabled: true
-        state: "{{ 'restarted' if block_unit is changed else 'started' }}"
-        daemon_reload: "{{ block_unit is changed }}"
-
     - name: Скрипт запуска
       ansible.builtin.copy:
         src: start_stopped.py

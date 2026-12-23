@@ -1,7 +1,11 @@
 """Проверка скрипта запуска остановленных ВМ: python3 -m unittest discover -s tests"""
+import io
 import pathlib
 import sys
 import unittest
+import urllib.parse
+import urllib.request
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "ansible" / "files"))
 
@@ -18,8 +22,11 @@ class FakeApi:
     def __init__(self, *pages):
         self.pages = list(pages)
         self.started = []
+        self.calls = 0
 
     def __call__(self, url, method="GET", headers=None):
+        self.calls += 1
+        assert self.calls < 20, "слишком много запросов: похоже на зацикливание"
         if url == start_stopped.TOKEN_URL:
             assert headers == {"Metadata-Flavor": "Google"}
             return {"access_token": "t0ken"}
@@ -27,10 +34,16 @@ class FakeApi:
         if method == "POST":
             self.started.append(url)
             return {}
-        number = int(url.split("pageToken=")[1]) if "pageToken=" in url else 0
+        assert method == "GET"
+        base, _, query = url.partition("?")
+        params = urllib.parse.parse_qs(query)
+        assert base == start_stopped.API and params["folderId"] == ["folder"], url
+        # токен страницы со знаками, которые без кодирования в URL исказятся
+        tokens = [""] + [f"p+{i}=/&" for i in range(1, len(self.pages))]
+        number = tokens.index(params.get("pageToken", [""])[0])
         page = {"instances": self.pages[number]}
         if number + 1 < len(self.pages):
-            page["nextPageToken"] = str(number + 1)
+            page["nextPageToken"] = tokens[number + 1]
         return page
 
 
@@ -56,6 +69,21 @@ class StartStoppedTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             start_stopped.run("folder", api)
         self.assertEqual(api.started, [f"{start_stopped.API}/id-worker-2:start"])
+
+
+class RequestTest(unittest.TestCase):
+    def test_post_is_sent_with_method_headers_and_empty_body(self):
+        seen = []
+
+        def urlopen(req, timeout):
+            seen.append((req.full_url, req.get_method(), req.data, req.get_header("Authorization"), timeout))
+            return io.BytesIO(b'{"id": "operation"}')
+
+        with mock.patch.object(urllib.request, "urlopen", urlopen):
+            answer = start_stopped.request("http://api/vm:start", method="POST",
+                                           headers={"Authorization": "Bearer t"})
+        self.assertEqual(answer, {"id": "operation"})
+        self.assertEqual(seen, [("http://api/vm:start", "POST", b"", "Bearer t", 30)])
 
 
 if __name__ == "__main__":
