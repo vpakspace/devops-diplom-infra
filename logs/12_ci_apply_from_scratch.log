@@ -1,0 +1,845 @@
+﻿2026-12-23T12:30:17.4228410Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261207.648
+Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build Date: 2026-12-07T12:11:09Z
+Worker ID: {3859f276-43c6-47e4-ad08-8c186449f0a1}
+Region: westus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261214.36.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+PullRequests: write
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e' (SHA:dfe3c3f87815947d99a8997f908cb6525fc44e9e)
+Complete job name: terraform
+﻿2026-12-23T12:30:18.5158453Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+with:
+  repository: vpakspace/devops-diplom-infra
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+##[endgroup]
+Syncing repository: vpakspace/devops-diplom-infra
+##[group]Getting Git version info
+Working directory is '/home/runner/work/devops-diplom-infra/devops-diplom-infra'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/5e827fd1-cb63-4fa4-87c7-1a42e3b9676f' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/devops-diplom-infra/devops-diplom-infra
+Deleting the contents of '/home/runner/work/devops-diplom-infra/devops-diplom-infra'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/devops-diplom-infra/devops-diplom-infra
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/devops-diplom-infra/devops-diplom-infra/.git/
+[command]/usr/bin/git remote add origin https://github.com/vpakspace/devops-diplom-infra
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git.path /home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e47dd21032ee092748de5d053d666f4809dc7cb6:refs/remotes/origin/main
+From https://github.com/vpakspace/devops-diplom-infra
+ * [new ref]         e47dd21032ee092748de5d053d666f4809dc7cb6 -> origin/main
+[command]/usr/bin/git branch --list --remote origin/main
+  origin/main
+[command]/usr/bin/git rev-parse refs/remotes/origin/main
+e47dd21032ee092748de5d053d666f4809dc7cb6
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Switched to a new branch 'main'
+branch 'main' set up to track 'origin/main'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+e47dd21032ee092748de5d053d666f4809dc7cb6
+﻿2026-12-23T12:30:19.1499369Z ##[group]Run key="$RUNNER_TEMP/terraform-sa-key.json"
+key="$RUNNER_TEMP/terraform-sa-key.json"
+install -m 600 /dev/null "$key"
+printf '%s' "$YC_SA_KEY" > "$key"
+echo "YC_SERVICE_ACCOUNT_KEY_FILE=$key" >> "$GITHUB_ENV"
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SA_KEY: ***
+##[endgroup]
+﻿2026-12-23T12:30:19.1873538Z ##[group]Run hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+with:
+  terraform_version: 1.12.2
+  terraform_wrapper: false
+  cli_config_credentials_hostname: app.terraform.io
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+[command]/usr/bin/unzip -o -q /home/runner/work/_temp/8fd26917-d223-4116-895c-2e3a543c137e
+﻿2026-12-23T12:30:20.2934769Z ##[group]Run python3 -m unittest discover -s ../tests
+python3 -m unittest discover -s ../tests
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+  PYTHONDONTWRITEBYTECODE: 1
+##[endgroup]
+запускаю worker-1
+запускаю worker-2
+запускаю worker-1
+запускаю worker-2
+запускаю worker-1
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+﻿2026-12-23T12:30:20.5139427Z ##[group]Run terraform fmt -check -recursive -diff
+terraform fmt -check -recursive -diff
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+﻿2026-12-23T12:30:20.5941485Z ##[group]Run terraform init -input=false -no-color
+terraform init -input=false -no-color
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+Initializing the backend...
+
+Successfully configured the backend "s3"! Terraform will automatically
+use this backend unless the backend configuration changes.
+Initializing provider plugins...
+- Reusing previous version of yandex-cloud/yandex from the dependency lock file
+- Installing yandex-cloud/yandex v0.270.0...
+- Installed yandex-cloud/yandex v0.270.0 (self-signed, key ID E40F590B50BB8E40)
+Partner and community providers are signed by their developers.
+If you'd like to know more about provider signing, you can read about it here:
+https://developer.hashicorp.com/terraform/cli/plugins/signing
+
+Terraform has been successfully initialized!
+﻿2026-12-23T12:30:24.7122966Z ##[group]Run terraform validate -no-color
+terraform validate -no-color
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+Success! The configuration is valid.
+
+﻿2026-12-23T12:30:25.1324838Z ##[group]Run terraform plan -input=false -no-color -out=tfplan | tee plan.txt
+terraform plan -input=false -no-color -out=tfplan | tee plan.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+data.yandex_compute_image.os: Reading...
+data.yandex_compute_image.os: Read complete after 1s [id=fd8fibugoat97t3v014f]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # yandex_compute_instance.node["cp-1"] will be created
+  + resource "yandex_compute_instance" "node" {
+      + allow_stopping_for_update = true
+      + created_at                = (known after apply)
+      + description               = "Kubernetes control-plane"
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "cp-1"
+      + id                        = (known after apply)
+      + labels                    = {
+          + "project" = "diplom"
+          + "role"    = "control-plane"
+        }
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        }
+      + name                      = "cp-1"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + service_account_id        = "aje921dbr6gj55kb8l79"
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-a"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8fibugoat97t3v014f"
+              + name        = "cp-1-boot"
+              + size        = 10
+              + snapshot_id = (known after apply)
+              + type        = "network-ssd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index                   = (known after apply)
+          + ip_address              = (known after apply)
+          + ipv4                    = true
+          + ipv4_delegated_prefixes = (known after apply)
+          + ipv6                    = (known after apply)
+          + ipv6_address            = (known after apply)
+          + ipv6_delegated_prefixes = (known after apply)
+          + mac_address             = (known after apply)
+          + nat                     = true
+          + nat_ip_address          = (known after apply)
+          + nat_ip_version          = (known after apply)
+          + security_group_ids      = (known after apply)
+          + subnet_id               = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 50
+          + cores         = 2
+          + memory        = 4
+        }
+
+      + scheduling_policy {
+          + preemptible = false
+        }
+    }
+
+  # yandex_compute_instance.node["worker-1"] will be created
+  + resource "yandex_compute_instance" "node" {
+      + allow_stopping_for_update = true
+      + created_at                = (known after apply)
+      + description               = "Kubernetes worker"
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "worker-1"
+      + id                        = (known after apply)
+      + labels                    = {
+          + "project" = "diplom"
+          + "role"    = "worker"
+        }
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        }
+      + name                      = "worker-1"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-d"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8fibugoat97t3v014f"
+              + name        = "worker-1-boot"
+              + size        = 20
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index                   = (known after apply)
+          + ip_address              = (known after apply)
+          + ipv4                    = true
+          + ipv4_delegated_prefixes = (known after apply)
+          + ipv6                    = (known after apply)
+          + ipv6_address            = (known after apply)
+          + ipv6_delegated_prefixes = (known after apply)
+          + mac_address             = (known after apply)
+          + nat                     = false
+          + nat_ip_address          = (known after apply)
+          + nat_ip_version          = (known after apply)
+          + security_group_ids      = (known after apply)
+          + subnet_id               = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 20
+          + cores         = 2
+          + memory        = 4
+        }
+
+      + scheduling_policy {
+          + preemptible = true
+        }
+    }
+
+  # yandex_compute_instance.node["worker-2"] will be created
+  + resource "yandex_compute_instance" "node" {
+      + allow_stopping_for_update = true
+      + created_at                = (known after apply)
+      + description               = "Kubernetes worker"
+      + folder_id                 = (known after apply)
+      + fqdn                      = (known after apply)
+      + gpu_cluster_id            = (known after apply)
+      + hardware_generation       = (known after apply)
+      + hostname                  = "worker-2"
+      + id                        = (known after apply)
+      + labels                    = {
+          + "project" = "diplom"
+          + "role"    = "worker"
+        }
+      + maintenance_grace_period  = (known after apply)
+      + maintenance_policy        = (known after apply)
+      + metadata                  = {
+          + "serial-port-enable" = "1"
+          + "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        }
+      + name                      = "worker-2"
+      + network_acceleration_type = "standard"
+      + platform_id               = "standard-v3"
+      + reserved_instance_pool_id = (known after apply)
+      + status                    = (known after apply)
+      + zone                      = "ru-central1-e"
+
+      + boot_disk {
+          + auto_delete = true
+          + device_name = (known after apply)
+          + disk_id     = (known after apply)
+          + mode        = (known after apply)
+
+          + initialize_params {
+              + block_size  = (known after apply)
+              + description = (known after apply)
+              + image_id    = "fd8fibugoat97t3v014f"
+              + name        = "worker-2-boot"
+              + size        = 20
+              + snapshot_id = (known after apply)
+              + type        = "network-hdd"
+            }
+        }
+
+      + metadata_options (known after apply)
+
+      + network_interface {
+          + index                   = (known after apply)
+          + ip_address              = (known after apply)
+          + ipv4                    = true
+          + ipv4_delegated_prefixes = (known after apply)
+          + ipv6                    = (known after apply)
+          + ipv6_address            = (known after apply)
+          + ipv6_delegated_prefixes = (known after apply)
+          + mac_address             = (known after apply)
+          + nat                     = false
+          + nat_ip_address          = (known after apply)
+          + nat_ip_version          = (known after apply)
+          + security_group_ids      = (known after apply)
+          + subnet_id               = (known after apply)
+        }
+
+      + placement_policy (known after apply)
+
+      + resources {
+          + core_fraction = 20
+          + cores         = 2
+          + memory        = 4
+        }
+
+      + scheduling_policy {
+          + preemptible = true
+        }
+    }
+
+  # yandex_vpc_address.control_plane will be created
+  + resource "yandex_vpc_address" "control_plane" {
+      + created_at          = (known after apply)
+      + deletion_protection = (known after apply)
+      + folder_id           = (known after apply)
+      + id                  = (known after apply)
+      + labels              = {
+          + "project" = "diplom"
+        }
+      + name                = "diplom-control-plane"
+      + reserved            = (known after apply)
+      + used                = (known after apply)
+
+      + external_ipv4_address {
+          + address                  = (known after apply)
+          + ddos_protection_provider = (known after apply)
+          + outgoing_smtp_capability = (known after apply)
+          + zone_id                  = "ru-central1-a"
+        }
+    }
+
+  # yandex_vpc_gateway.nat will be created
+  + resource "yandex_vpc_gateway" "nat" {
+      + created_at = (known after apply)
+      + folder_id  = (known after apply)
+      + id         = (known after apply)
+      + labels     = {
+          + "project" = "diplom"
+        }
+      + name       = "diplom-nat"
+
+      + shared_egress_gateway {}
+    }
+
+  # yandex_vpc_network.diplom will be created
+  + resource "yandex_vpc_network" "diplom" {
+      + created_at                = (known after apply)
+      + default_security_group_id = (known after apply)
+      + description               = "Дипломный кластер Kubernetes"
+      + folder_id                 = (known after apply)
+      + id                        = (known after apply)
+      + labels                    = {
+          + "project" = "diplom"
+        }
+      + name                      = "diplom"
+      + subnet_ids                = (known after apply)
+    }
+
+  # yandex_vpc_route_table.nat will be created
+  + resource "yandex_vpc_route_table" "nat" {
+      + created_at = (known after apply)
+      + folder_id  = (known after apply)
+      + id         = (known after apply)
+      + labels     = {
+          + "project" = "diplom"
+        }
+      + name       = "diplom-nat"
+      + network_id = (known after apply)
+
+      + static_route {
+          + destination_prefix = "0.0.0.0/0"
+          + gateway_id         = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # yandex_vpc_security_group.nodes will be created
+  + resource "yandex_vpc_security_group" "nodes" {
+      + created_at  = (known after apply)
+      + description = "SSH с машины администратора, API, HTTP; внутри группы всё"
+      + folder_id   = (known after apply)
+      + id          = (known after apply)
+      + labels      = {
+          + "project" = "diplom"
+        }
+      + name        = "diplom-nodes"
+      + network_id  = (known after apply)
+      + status      = (known after apply)
+
+      + egress {
+          + description       = "Исходящий трафик: пакеты и образы"
+          + from_port         = 0
+          + id                = (known after apply)
+          + labels            = (known after apply)
+          + port              = -1
+          + protocol          = "ANY"
+          + to_port           = 65535
+          + v4_cidr_blocks    = [
+              + "0.0.0.0/0",
+            ]
+          + v6_cidr_blocks    = []
+            # (2 unchanged attributes hidden)
+        }
+
+      + ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      + ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      + ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      + ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-a"] will be created
+  + resource "yandex_vpc_subnet" "diplom" {
+      + created_at     = (known after apply)
+      + folder_id      = (known after apply)
+      + id             = (known after apply)
+      + labels         = {
+          + "project" = "diplom"
+        }
+      + name           = "diplom-a"
+      + network_id     = (known after apply)
+      + v4_cidr_blocks = [
+          + "10.10.1.0/24",
+        ]
+      + v6_cidr_blocks = (known after apply)
+      + zone           = "ru-central1-a"
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-d"] will be created
+  + resource "yandex_vpc_subnet" "diplom" {
+      + created_at     = (known after apply)
+      + folder_id      = (known after apply)
+      + id             = (known after apply)
+      + labels         = {
+          + "project" = "diplom"
+        }
+      + name           = "diplom-d"
+      + network_id     = (known after apply)
+      + route_table_id = (known after apply)
+      + v4_cidr_blocks = [
+          + "10.10.2.0/24",
+        ]
+      + v6_cidr_blocks = (known after apply)
+      + zone           = "ru-central1-d"
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-e"] will be created
+  + resource "yandex_vpc_subnet" "diplom" {
+      + created_at     = (known after apply)
+      + folder_id      = (known after apply)
+      + id             = (known after apply)
+      + labels         = {
+          + "project" = "diplom"
+        }
+      + name           = "diplom-e"
+      + network_id     = (known after apply)
+      + route_table_id = (known after apply)
+      + v4_cidr_blocks = [
+          + "10.10.3.0/24",
+        ]
+      + v6_cidr_blocks = (known after apply)
+      + zone           = "ru-central1-e"
+    }
+
+Plan: 11 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + app_url                 = (known after apply)
+  + control_plane_public_ip = (known after apply)
+  + folder_id               = "b1gabvo7h0vqf8vkt52s"
+  + grafana_url             = (known after apply)
+  + ingress_ip              = (known after apply)
+  + inventory               = (known after apply)
+  + nodes                   = {
+      + cp-1     = {
+          + internal_ip = (known after apply)
+          + public_ip   = (known after apply)
+          + role        = "control-plane"
+          + zone        = "ru-central1-a"
+        }
+      + worker-1 = {
+          + internal_ip = (known after apply)
+          + public_ip   = (known after apply)
+          + role        = "worker"
+          + zone        = "ru-central1-d"
+        }
+      + worker-2 = {
+          + internal_ip = (known after apply)
+          + public_ip   = (known after apply)
+          + role        = "worker"
+          + zone        = "ru-central1-e"
+        }
+    }
+Releasing state lock. This may take a few moments...
+﻿2026-12-23T12:30:34.0598953Z ##[group]Run terraform apply -input=false -no-color tfplan
+terraform apply -input=false -no-color tfplan
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TF_IN_AUTOMATION: true
+  TF_VAR_admin_cidr: ***
+  AWS_ACCESS_KEY_ID: ***
+  AWS_SECRET_ACCESS_KEY: ***
+  YC_SERVICE_ACCOUNT_KEY_FILE: /home/runner/work/_temp/terraform-sa-key.json
+##[endgroup]
+yandex_vpc_network.diplom: Creating...
+yandex_vpc_gateway.nat: Creating...
+yandex_vpc_address.control_plane: Creating...
+yandex_vpc_gateway.nat: Creation complete after 2s [id=enpkq178aakvtoah6i71]
+yandex_vpc_address.control_plane: Creation complete after 3s [id=e9boi75g5f1bcjh1ldlt]
+yandex_vpc_network.diplom: Creation complete after 4s [id=enp6t986j0062gqv6hlf]
+yandex_vpc_route_table.nat: Creating...
+yandex_vpc_security_group.nodes: Creating...
+yandex_vpc_route_table.nat: Creation complete after 1s [id=enp9slib07adpdlgrm67]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Creating...
+yandex_vpc_subnet.diplom["ru-central1-a"]: Creating...
+yandex_vpc_subnet.diplom["ru-central1-d"]: Creating...
+yandex_vpc_security_group.nodes: Creation complete after 1s [id=enp234ebk032t3acrolq]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Creation complete after 1s [id=ajc07untl9a64gvlcsah]
+yandex_vpc_subnet.diplom["ru-central1-a"]: Creation complete after 1s [id=e9bhmu73b6rj6sophnrq]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Creation complete after 1s [id=fl8u15ibhff932qo4iak]
+yandex_compute_instance.node["worker-1"]: Creating...
+yandex_compute_instance.node["cp-1"]: Creating...
+yandex_compute_instance.node["worker-2"]: Creating...
+yandex_compute_instance.node["worker-1"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m10s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m20s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m30s elapsed]
+yandex_compute_instance.node["worker-1"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["cp-1"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["worker-2"]: Still creating... [00m40s elapsed]
+yandex_compute_instance.node["worker-1"]: Creation complete after 42s [id=fv4me365nhft60q435kn]
+yandex_compute_instance.node["worker-2"]: Creation complete after 43s [id=bg0hr1bmn17cv0i77ihl]
+yandex_compute_instance.node["cp-1"]: Creation complete after 44s [id=fhmc5clpetbfurn04t8n]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 11 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_url = "http://89.169.144.198/"
+control_plane_public_ip = "89.169.144.198"
+folder_id = "b1gabvo7h0vqf8vkt52s"
+grafana_url = "http://89.169.144.198/grafana/"
+ingress_ip = "89.169.144.198"
+inventory = <<EOT
+---
+# Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+# Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+all:
+  vars:
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+    k8s_apiserver_public_ip: 89.169.144.198
+    yc_folder_id: b1gabvo7h0vqf8vkt52s
+    # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+    ansible_ssh_common_args: >-
+      -o StrictHostKeyChecking=accept-new
+      -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+  children:
+    control_plane:
+      hosts:
+        cp-1:
+          ansible_host: 89.169.144.198
+          internal_ip: 10.10.1.31
+    workers:
+      vars:
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.144.198"
+      hosts:
+        worker-1:
+          ansible_host: 10.10.2.25
+          internal_ip: 10.10.2.25
+        worker-2:
+          ansible_host: 10.10.3.32
+          internal_ip: 10.10.3.32
+
+EOT
+nodes = {
+  "cp-1" = {
+    "internal_ip" = "10.10.1.31"
+    "public_ip" = "89.169.144.198"
+    "role" = "control-plane"
+    "zone" = "ru-central1-a"
+  }
+  "worker-1" = {
+    "internal_ip" = "10.10.2.25"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-d"
+  }
+  "worker-2" = {
+    "internal_ip" = "10.10.3.32"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-e"
+  }
+}
+﻿2026-12-23T12:31:32.0979519Z Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/e94a29b7-e55d-4e7d-a0ac-eed0d3d0a1ed' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/devops-diplom-infra/devops-diplom-infra
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git.path
+includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git.path
+/home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e390a0a1\-1cad\-4436\-bc48\-d2c058d0a9eb\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/devops-diplom-infra/devops-diplom-infra/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e390a0a1\-1cad\-4436\-bc48\-d2c058d0a9eb\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e390a0a1\-1cad\-4436\-bc48\-d2c058d0a9eb\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e390a0a1\-1cad\-4436\-bc48\-d2c058d0a9eb\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-e390a0a1-1cad-4436-bc48-d2c058d0a9eb.config'
+﻿2026-12-23T12:31:32.3258604Z Cleaning up orphan processes

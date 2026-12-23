@@ -1,0 +1,618 @@
+data.yandex_compute_image.os: Reading...
+yandex_vpc_gateway.nat: Refreshing state... [id=enpkq16eg2qvsj8dumq7]
+yandex_vpc_network.diplom: Refreshing state... [id=enp30c7njch9bm5ff79p]
+yandex_vpc_address.control_plane: Refreshing state... [id=e9brrmrvqui0vm87b83a]
+data.yandex_compute_image.os: Read complete after 2s [id=fd8fibugoat97t3v014f]
+yandex_vpc_route_table.nat: Refreshing state... [id=enpfr9d52c2knocd698p]
+yandex_vpc_security_group.nodes: Refreshing state... [id=enpsd3kaempm4scgiijj]
+yandex_vpc_subnet.diplom["ru-central1-a"]: Refreshing state... [id=e9b842br3hk66df052gm]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Refreshing state... [id=ajci15co7lfaknb4ajer]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Refreshing state... [id=fl8v96cp0b6lus7dad8c]
+yandex_compute_instance.node["cp-1"]: Refreshing state... [id=fhmrcq61h3cmtt65uahc]
+yandex_compute_instance.node["worker-2"]: Refreshing state... [id=bg0pij6lker0cgoavmd3]
+yandex_compute_instance.node["worker-1"]: Refreshing state... [id=fv45epg9jq6niv9sgohv]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # yandex_compute_instance.node["cp-1"] will be destroyed
+  - resource "yandex_compute_instance" "node" {
+      - allow_stopping_for_update = true -> null
+      - created_at                = "2026-12-23T10:29:50Z" -> null
+      - description               = "Kubernetes control-plane" -> null
+      - folder_id                 = "b1gabvo7h0vqf8vkt52s" -> null
+      - fqdn                      = "cp-1.ru-central1.internal" -> null
+      - hardware_generation       = [
+          - {
+              - generation2_features = []
+              - legacy_features      = [
+                  - {
+                      - pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] -> null
+      - hostname                  = "cp-1" -> null
+      - id                        = "fhmrcq61h3cmtt65uahc" -> null
+      - labels                    = {
+          - "project" = "diplom"
+          - "role"    = "control-plane"
+        } -> null
+      - metadata                  = {
+          - "serial-port-enable" = "1"
+          - "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        } -> null
+      - name                      = "cp-1" -> null
+      - network_acceleration_type = "standard" -> null
+      - platform_id               = "standard-v3" -> null
+      - service_account_id        = "aje921dbr6gj55kb8l79" -> null
+      - status                    = "running" -> null
+      - zone                      = "ru-central1-a" -> null
+        # (3 unchanged attributes hidden)
+
+      - boot_disk {
+          - auto_delete = true -> null
+          - device_name = "fhmi7s6muqi4lnrl6qi3" -> null
+          - disk_id     = "fhmi7s6muqi4lnrl6qi3" -> null
+          - mode        = "READ_WRITE" -> null
+
+          - initialize_params {
+              - block_size  = 4096 -> null
+              - image_id    = "fd8fibugoat97t3v014f" -> null
+              - name        = "cp-1-boot" -> null
+              - size        = 10 -> null
+              - type        = "network-ssd" -> null
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      - metadata_options {
+          - aws_v1_http_endpoint = 1 -> null
+          - aws_v1_http_token    = 2 -> null
+          - aws_v2_http_endpoint = 1 -> null
+          - aws_v2_http_token    = 1 -> null
+          - gce_http_endpoint    = 1 -> null
+          - gce_http_token       = 1 -> null
+        }
+
+      - network_interface {
+          - index                   = 0 -> null
+          - ip_address              = "10.10.1.11" -> null
+          - ipv4                    = true -> null
+          - ipv4_delegated_prefixes = [] -> null
+          - ipv6                    = false -> null
+          - ipv6_delegated_prefixes = [] -> null
+          - mac_address             = "d0:0d:1b:66:8c:18" -> null
+          - nat                     = true -> null
+          - nat_ip_address          = "89.169.156.181" -> null
+          - nat_ip_version          = "IPV4" -> null
+          - security_group_ids      = [
+              - "enpsd3kaempm4scgiijj",
+            ] -> null
+          - subnet_id               = "e9b842br3hk66df052gm" -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - placement_policy {
+          - host_affinity_rules       = [] -> null
+          - placement_group_partition = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - resources {
+          - core_fraction = 50 -> null
+          - cores         = 2 -> null
+          - gpus          = 0 -> null
+          - memory        = 4 -> null
+        }
+
+      - scheduling_policy {
+          - preemptible = false -> null
+        }
+    }
+
+  # yandex_compute_instance.node["worker-1"] will be destroyed
+  - resource "yandex_compute_instance" "node" {
+      - allow_stopping_for_update = true -> null
+      - created_at                = "2026-12-23T10:29:49Z" -> null
+      - description               = "Kubernetes worker" -> null
+      - folder_id                 = "b1gabvo7h0vqf8vkt52s" -> null
+      - fqdn                      = "worker-1.ru-central1.internal" -> null
+      - hardware_generation       = [
+          - {
+              - generation2_features = []
+              - legacy_features      = [
+                  - {
+                      - pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] -> null
+      - hostname                  = "worker-1" -> null
+      - id                        = "fv45epg9jq6niv9sgohv" -> null
+      - labels                    = {
+          - "project" = "diplom"
+          - "role"    = "worker"
+        } -> null
+      - metadata                  = {
+          - "serial-port-enable" = "1"
+          - "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        } -> null
+      - name                      = "worker-1" -> null
+      - network_acceleration_type = "standard" -> null
+      - platform_id               = "standard-v3" -> null
+      - status                    = "running" -> null
+      - zone                      = "ru-central1-d" -> null
+        # (4 unchanged attributes hidden)
+
+      - boot_disk {
+          - auto_delete = true -> null
+          - device_name = "fv47oas4dav9hblecafp" -> null
+          - disk_id     = "fv47oas4dav9hblecafp" -> null
+          - mode        = "READ_WRITE" -> null
+
+          - initialize_params {
+              - block_size  = 4096 -> null
+              - image_id    = "fd8fibugoat97t3v014f" -> null
+              - name        = "worker-1-boot" -> null
+              - size        = 20 -> null
+              - type        = "network-hdd" -> null
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      - metadata_options {
+          - aws_v1_http_endpoint = 1 -> null
+          - aws_v1_http_token    = 2 -> null
+          - aws_v2_http_endpoint = 1 -> null
+          - aws_v2_http_token    = 1 -> null
+          - gce_http_endpoint    = 1 -> null
+          - gce_http_token       = 1 -> null
+        }
+
+      - network_interface {
+          - index                   = 0 -> null
+          - ip_address              = "10.10.2.3" -> null
+          - ipv4                    = true -> null
+          - ipv4_delegated_prefixes = [] -> null
+          - ipv6                    = false -> null
+          - ipv6_delegated_prefixes = [] -> null
+          - mac_address             = "d0:0d:57:66:09:9e" -> null
+          - nat                     = false -> null
+          - security_group_ids      = [
+              - "enpsd3kaempm4scgiijj",
+            ] -> null
+          - subnet_id               = "fl8v96cp0b6lus7dad8c" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - placement_policy {
+          - host_affinity_rules       = [] -> null
+          - placement_group_partition = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - resources {
+          - core_fraction = 20 -> null
+          - cores         = 2 -> null
+          - gpus          = 0 -> null
+          - memory        = 4 -> null
+        }
+
+      - scheduling_policy {
+          - preemptible = true -> null
+        }
+    }
+
+  # yandex_compute_instance.node["worker-2"] will be destroyed
+  - resource "yandex_compute_instance" "node" {
+      - allow_stopping_for_update = true -> null
+      - created_at                = "2026-12-23T10:29:49Z" -> null
+      - description               = "Kubernetes worker" -> null
+      - folder_id                 = "b1gabvo7h0vqf8vkt52s" -> null
+      - fqdn                      = "worker-2.ru-central1.internal" -> null
+      - hardware_generation       = [
+          - {
+              - generation2_features = []
+              - legacy_features      = [
+                  - {
+                      - pci_topology = "PCI_TOPOLOGY_V2"
+                    },
+                ]
+            },
+        ] -> null
+      - hostname                  = "worker-2" -> null
+      - id                        = "bg0pij6lker0cgoavmd3" -> null
+      - labels                    = {
+          - "project" = "diplom"
+          - "role"    = "worker"
+        } -> null
+      - metadata                  = {
+          - "serial-port-enable" = "1"
+          - "user-data"          = <<-EOT
+                #cloud-config
+                # Пользователь для Ansible. Права — директивой sudo (правило в /etc/sudoers.d),
+                # без привязки к группе дистрибутива.
+                users:
+                  - name: ansible
+                    shell: /bin/bash
+                    sudo: "ALL=(ALL) NOPASSWD:ALL"
+                    ssh_authorized_keys:
+                      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmOR118gpg5joUx/vQECrVNguT0EcZeuzD987W3Gnts devops-diplom
+                
+                # Пакеты ставит playbook; apt на старте только держал бы блокировку dpkg.
+                package_update: false
+                package_upgrade: false
+            EOT
+        } -> null
+      - name                      = "worker-2" -> null
+      - network_acceleration_type = "standard" -> null
+      - platform_id               = "standard-v3" -> null
+      - status                    = "running" -> null
+      - zone                      = "ru-central1-e" -> null
+        # (4 unchanged attributes hidden)
+
+      - boot_disk {
+          - auto_delete = true -> null
+          - device_name = "bg0r6shqp50ku2m8hefi" -> null
+          - disk_id     = "bg0r6shqp50ku2m8hefi" -> null
+          - mode        = "READ_WRITE" -> null
+
+          - initialize_params {
+              - block_size  = 4096 -> null
+              - image_id    = "fd8fibugoat97t3v014f" -> null
+              - name        = "worker-2-boot" -> null
+              - size        = 20 -> null
+              - type        = "network-hdd" -> null
+                # (3 unchanged attributes hidden)
+            }
+        }
+
+      - metadata_options {
+          - aws_v1_http_endpoint = 1 -> null
+          - aws_v1_http_token    = 2 -> null
+          - aws_v2_http_endpoint = 1 -> null
+          - aws_v2_http_token    = 1 -> null
+          - gce_http_endpoint    = 1 -> null
+          - gce_http_token       = 1 -> null
+        }
+
+      - network_interface {
+          - index                   = 0 -> null
+          - ip_address              = "10.10.3.7" -> null
+          - ipv4                    = true -> null
+          - ipv4_delegated_prefixes = [] -> null
+          - ipv6                    = false -> null
+          - ipv6_delegated_prefixes = [] -> null
+          - mac_address             = "d0:0d:19:94:cd:5a" -> null
+          - nat                     = false -> null
+          - security_group_ids      = [
+              - "enpsd3kaempm4scgiijj",
+            ] -> null
+          - subnet_id               = "ajci15co7lfaknb4ajer" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - placement_policy {
+          - host_affinity_rules       = [] -> null
+          - placement_group_partition = 0 -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      - resources {
+          - core_fraction = 20 -> null
+          - cores         = 2 -> null
+          - gpus          = 0 -> null
+          - memory        = 4 -> null
+        }
+
+      - scheduling_policy {
+          - preemptible = true -> null
+        }
+    }
+
+  # yandex_vpc_address.control_plane will be destroyed
+  - resource "yandex_vpc_address" "control_plane" {
+      - created_at          = "2026-12-23T10:29:43Z" -> null
+      - deletion_protection = false -> null
+      - folder_id           = "b1gabvo7h0vqf8vkt52s" -> null
+      - id                  = "e9brrmrvqui0vm87b83a" -> null
+      - labels              = {
+          - "project" = "diplom"
+        } -> null
+      - name                = "diplom-control-plane" -> null
+      - reserved            = true -> null
+      - used                = true -> null
+        # (1 unchanged attribute hidden)
+
+      - external_ipv4_address {
+          - address                  = "89.169.156.181" -> null
+          - zone_id                  = "ru-central1-a" -> null
+            # (2 unchanged attributes hidden)
+        }
+    }
+
+  # yandex_vpc_gateway.nat will be destroyed
+  - resource "yandex_vpc_gateway" "nat" {
+      - created_at  = "2026-12-23T10:29:43Z" -> null
+      - folder_id   = "b1gabvo7h0vqf8vkt52s" -> null
+      - id          = "enpkq16eg2qvsj8dumq7" -> null
+      - labels      = {
+          - "project" = "diplom"
+        } -> null
+      - name        = "diplom-nat" -> null
+        # (1 unchanged attribute hidden)
+
+      - shared_egress_gateway {}
+    }
+
+  # yandex_vpc_network.diplom will be destroyed
+  - resource "yandex_vpc_network" "diplom" {
+      - created_at                = "2026-12-23T10:29:43Z" -> null
+      - default_security_group_id = "enppugivrl0kb619e1da" -> null
+      - description               = "Дипломный кластер Kubernetes" -> null
+      - folder_id                 = "b1gabvo7h0vqf8vkt52s" -> null
+      - id                        = "enp30c7njch9bm5ff79p" -> null
+      - labels                    = {
+          - "project" = "diplom"
+        } -> null
+      - name                      = "diplom" -> null
+      - subnet_ids                = [
+          - "ajci15co7lfaknb4ajer",
+          - "e9b842br3hk66df052gm",
+          - "fl8v96cp0b6lus7dad8c",
+        ] -> null
+    }
+
+  # yandex_vpc_route_table.nat will be destroyed
+  - resource "yandex_vpc_route_table" "nat" {
+      - created_at  = "2026-12-23T10:29:45Z" -> null
+      - folder_id   = "b1gabvo7h0vqf8vkt52s" -> null
+      - id          = "enpfr9d52c2knocd698p" -> null
+      - labels      = {
+          - "project" = "diplom"
+        } -> null
+      - name        = "diplom-nat" -> null
+      - network_id  = "enp30c7njch9bm5ff79p" -> null
+        # (1 unchanged attribute hidden)
+
+      - static_route {
+          - destination_prefix = "0.0.0.0/0" -> null
+          - gateway_id         = "enpkq16eg2qvsj8dumq7" -> null
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+  # yandex_vpc_security_group.nodes will be destroyed
+  - resource "yandex_vpc_security_group" "nodes" {
+      - created_at  = "2026-12-23T10:29:46Z" -> null
+      - description = "SSH с машины администратора, API, HTTP; внутри группы всё" -> null
+      - folder_id   = "b1gabvo7h0vqf8vkt52s" -> null
+      - id          = "enpsd3kaempm4scgiijj" -> null
+      - labels      = {
+          - "project" = "diplom"
+        } -> null
+      - name        = "diplom-nodes" -> null
+      - network_id  = "enp30c7njch9bm5ff79p" -> null
+      - status      = "ACTIVE" -> null
+
+      - egress {
+          - description       = "Исходящий трафик: пакеты и образы" -> null
+          - from_port         = 0 -> null
+          - id                = "enptel95js8vkb91csc4" -> null
+          - labels            = {} -> null
+          - port              = -1 -> null
+          - protocol          = "ANY" -> null
+          - to_port           = 65535 -> null
+          - v4_cidr_blocks    = [
+              - "0.0.0.0/0",
+            ] -> null
+          - v6_cidr_blocks    = [] -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      - ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - ingress {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-a"] will be destroyed
+  - resource "yandex_vpc_subnet" "diplom" {
+      - created_at     = "2026-12-23T10:29:46Z" -> null
+      - folder_id      = "b1gabvo7h0vqf8vkt52s" -> null
+      - id             = "e9b842br3hk66df052gm" -> null
+      - labels         = {
+          - "project" = "diplom"
+        } -> null
+      - name           = "diplom-a" -> null
+      - network_id     = "enp30c7njch9bm5ff79p" -> null
+      - v4_cidr_blocks = [
+          - "10.10.1.0/24",
+        ] -> null
+      - v6_cidr_blocks = [] -> null
+      - zone           = "ru-central1-a" -> null
+        # (2 unchanged attributes hidden)
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-d"] will be destroyed
+  - resource "yandex_vpc_subnet" "diplom" {
+      - created_at     = "2026-12-23T10:29:46Z" -> null
+      - folder_id      = "b1gabvo7h0vqf8vkt52s" -> null
+      - id             = "fl8v96cp0b6lus7dad8c" -> null
+      - labels         = {
+          - "project" = "diplom"
+        } -> null
+      - name           = "diplom-d" -> null
+      - network_id     = "enp30c7njch9bm5ff79p" -> null
+      - route_table_id = "enpfr9d52c2knocd698p" -> null
+      - v4_cidr_blocks = [
+          - "10.10.2.0/24",
+        ] -> null
+      - v6_cidr_blocks = [] -> null
+      - zone           = "ru-central1-d" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+  # yandex_vpc_subnet.diplom["ru-central1-e"] will be destroyed
+  - resource "yandex_vpc_subnet" "diplom" {
+      - created_at     = "2026-12-23T10:29:47Z" -> null
+      - folder_id      = "b1gabvo7h0vqf8vkt52s" -> null
+      - id             = "ajci15co7lfaknb4ajer" -> null
+      - labels         = {
+          - "project" = "diplom"
+        } -> null
+      - name           = "diplom-e" -> null
+      - network_id     = "enp30c7njch9bm5ff79p" -> null
+      - route_table_id = "enpfr9d52c2knocd698p" -> null
+      - v4_cidr_blocks = [
+          - "10.10.3.0/24",
+        ] -> null
+      - v6_cidr_blocks = [] -> null
+      - zone           = "ru-central1-e" -> null
+        # (1 unchanged attribute hidden)
+    }
+
+Plan: 0 to add, 0 to change, 11 to destroy.
+
+Changes to Outputs:
+  - app_url                 = "http://89.169.156.181/" -> null
+  - control_plane_public_ip = "89.169.156.181" -> null
+  - folder_id               = "b1gabvo7h0vqf8vkt52s" -> null
+  - grafana_url             = "http://89.169.156.181/grafana/" -> null
+  - ingress_ip              = "89.169.156.181" -> null
+  - inventory               = <<-EOT
+        ---
+        # Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+        # Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+        all:
+          vars:
+            ansible_user: ansible
+            ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+            k8s_apiserver_public_ip: 89.169.156.181
+            yc_folder_id: b1gabvo7h0vqf8vkt52s
+            # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+            ansible_ssh_common_args: >-
+              -o StrictHostKeyChecking=accept-new
+              -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          children:
+            control_plane:
+              hosts:
+                cp-1:
+                  ansible_host: 89.169.156.181
+                  internal_ip: 10.10.1.11
+            workers:
+              vars:
+                ansible_ssh_common_args: >-
+                  -o StrictHostKeyChecking=accept-new
+                  -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+                  -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.156.181"
+              hosts:
+                worker-1:
+                  ansible_host: 10.10.2.3
+                  internal_ip: 10.10.2.3
+                worker-2:
+                  ansible_host: 10.10.3.7
+                  internal_ip: 10.10.3.7
+    EOT -> null
+  - nodes                   = {
+      - cp-1     = {
+          - internal_ip = "10.10.1.11"
+          - public_ip   = "89.169.156.181"
+          - role        = "control-plane"
+          - zone        = "ru-central1-a"
+        }
+      - worker-1 = {
+          - internal_ip = "10.10.2.3"
+          - public_ip   = ""
+          - role        = "worker"
+          - zone        = "ru-central1-d"
+        }
+      - worker-2 = {
+          - internal_ip = "10.10.3.7"
+          - public_ip   = ""
+          - role        = "worker"
+          - zone        = "ru-central1-e"
+        }
+    } -> null
+yandex_compute_instance.node["worker-2"]: Destroying... [id=bg0pij6lker0cgoavmd3]
+yandex_compute_instance.node["worker-1"]: Destroying... [id=fv45epg9jq6niv9sgohv]
+yandex_compute_instance.node["cp-1"]: Destroying... [id=fhmrcq61h3cmtt65uahc]
+yandex_compute_instance.node["cp-1"]: Still destroying... [id=fhmrcq61h3cmtt65uahc, 00m10s elapsed]
+yandex_compute_instance.node["worker-1"]: Still destroying... [id=fv45epg9jq6niv9sgohv, 00m10s elapsed]
+yandex_compute_instance.node["worker-2"]: Still destroying... [id=bg0pij6lker0cgoavmd3, 00m10s elapsed]
+yandex_compute_instance.node["worker-2"]: Still destroying... [id=bg0pij6lker0cgoavmd3, 00m20s elapsed]
+yandex_compute_instance.node["cp-1"]: Still destroying... [id=fhmrcq61h3cmtt65uahc, 00m20s elapsed]
+yandex_compute_instance.node["worker-1"]: Still destroying... [id=fv45epg9jq6niv9sgohv, 00m20s elapsed]
+yandex_compute_instance.node["worker-1"]: Still destroying... [id=fv45epg9jq6niv9sgohv, 00m30s elapsed]
+yandex_compute_instance.node["worker-2"]: Still destroying... [id=bg0pij6lker0cgoavmd3, 00m30s elapsed]
+yandex_compute_instance.node["cp-1"]: Still destroying... [id=fhmrcq61h3cmtt65uahc, 00m30s elapsed]
+yandex_compute_instance.node["worker-1"]: Destruction complete after 38s
+yandex_compute_instance.node["cp-1"]: Still destroying... [id=fhmrcq61h3cmtt65uahc, 00m40s elapsed]
+yandex_compute_instance.node["worker-2"]: Still destroying... [id=bg0pij6lker0cgoavmd3, 00m40s elapsed]
+yandex_compute_instance.node["cp-1"]: Destruction complete after 42s
+yandex_compute_instance.node["worker-2"]: Still destroying... [id=bg0pij6lker0cgoavmd3, 00m55s elapsed]
+yandex_compute_instance.node["worker-2"]: Destruction complete after 55s
+yandex_vpc_subnet.diplom["ru-central1-a"]: Destroying... [id=e9b842br3hk66df052gm]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Destroying... [id=fl8v96cp0b6lus7dad8c]
+yandex_vpc_address.control_plane: Destroying... [id=e9brrmrvqui0vm87b83a]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Destroying... [id=ajci15co7lfaknb4ajer]
+yandex_vpc_security_group.nodes: Destroying... [id=enpsd3kaempm4scgiijj]
+yandex_vpc_security_group.nodes: Destruction complete after 1s
+yandex_vpc_address.control_plane: Destruction complete after 2s
+yandex_vpc_subnet.diplom["ru-central1-a"]: Destruction complete after 6s
+yandex_vpc_subnet.diplom["ru-central1-e"]: Destruction complete after 7s
+yandex_vpc_subnet.diplom["ru-central1-d"]: Still destroying... [id=fl8v96cp0b6lus7dad8c, 00m10s elapsed]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Destruction complete after 11s
+yandex_vpc_route_table.nat: Destroying... [id=enpfr9d52c2knocd698p]
+yandex_vpc_route_table.nat: Destruction complete after 1s
+yandex_vpc_gateway.nat: Destroying... [id=enpkq16eg2qvsj8dumq7]
+yandex_vpc_network.diplom: Destroying... [id=enp30c7njch9bm5ff79p]
+yandex_vpc_gateway.nat: Destruction complete after 1s
+yandex_vpc_network.diplom: Destruction complete after 1s
+Releasing state lock. This may take a few moments...
+
+Destroy complete! Resources: 11 destroyed.

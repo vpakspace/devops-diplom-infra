@@ -1,0 +1,188 @@
+# Новый статический адрес после создания с нуля не отвечал с машины администратора.
+# Порт 22 ВМ слушает (ssh.socket, по консоли ВМ) и открыт с адреса администратора, но соединений не было.
+# Замеры до замены, 19:47:52:
+89.169.144.198:22 {'TimeoutError': 10}
+
+$ yc compute instance remove-one-to-one-nat --name cp-1 --network-interface-index 0
+отвязан
+
+$ terraform apply -replace=yandex_vpc_address.control_plane
+yandex_vpc_address.control_plane: Refreshing state... [id=e9boi75g5f1bcjh1ldlt]
+yandex_vpc_gateway.nat: Refreshing state... [id=enpkq178aakvtoah6i71]
+yandex_vpc_network.diplom: Refreshing state... [id=enp6t986j0062gqv6hlf]
+data.yandex_compute_image.os: Reading...
+data.yandex_compute_image.os: Read complete after 2s [id=fd8fibugoat97t3v014f]
+yandex_vpc_route_table.nat: Refreshing state... [id=enp9slib07adpdlgrm67]
+yandex_vpc_security_group.nodes: Refreshing state... [id=enp234ebk032t3acrolq]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Refreshing state... [id=ajc07untl9a64gvlcsah]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Refreshing state... [id=fl8u15ibhff932qo4iak]
+yandex_vpc_subnet.diplom["ru-central1-a"]: Refreshing state... [id=e9bhmu73b6rj6sophnrq]
+yandex_compute_instance.node["cp-1"]: Refreshing state... [id=fhmc5clpetbfurn04t8n]
+yandex_compute_instance.node["worker-1"]: Refreshing state... [id=fv4me365nhft60q435kn]
+yandex_compute_instance.node["worker-2"]: Refreshing state... [id=bg0hr1bmn17cv0i77ihl]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # yandex_compute_instance.node["cp-1"] will be updated in-place
+  ~ resource "yandex_compute_instance" "node" {
+        id                        = "fhmc5clpetbfurn04t8n"
+        name                      = "cp-1"
+        # (17 unchanged attributes hidden)
+
+      ~ network_interface {
+          ~ nat                     = false -> true
+          + nat_ip_address          = (known after apply)
+            # (11 unchanged attributes hidden)
+        }
+
+        # (5 unchanged blocks hidden)
+    }
+
+  # yandex_vpc_address.control_plane will be replaced, as requested
+-/+ resource "yandex_vpc_address" "control_plane" {
+      ~ created_at          = "2026-12-23T12:30:41Z" -> (known after apply)
+      ~ deletion_protection = false -> (known after apply)
+      ~ folder_id           = "b1gabvo7h0vqf8vkt52s" -> (known after apply)
+      ~ id                  = "e9boi75g5f1bcjh1ldlt" -> (known after apply)
+        name                = "diplom-control-plane"
+      ~ reserved            = true -> (known after apply)
+      ~ used                = false -> (known after apply)
+        # (2 unchanged attributes hidden)
+
+      ~ external_ipv4_address {
+          ~ address                  = "89.169.144.198" -> (known after apply)
+          + ddos_protection_provider = (known after apply)
+          + outgoing_smtp_capability = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+Plan: 1 to add, 1 to change, 1 to destroy.
+
+Changes to Outputs:
+  ~ app_url                 = "http://89.169.144.198/" -> (known after apply)
+  ~ control_plane_public_ip = "89.169.144.198" -> (known after apply)
+  ~ grafana_url             = "http://89.169.144.198/grafana/" -> (known after apply)
+  ~ ingress_ip              = "89.169.144.198" -> (known after apply)
+  ~ inventory               = <<-EOT
+        ---
+        # Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+        # Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+        all:
+          vars:
+            ansible_user: ansible
+            ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+            k8s_apiserver_public_ip: 89.169.144.198
+            yc_folder_id: b1gabvo7h0vqf8vkt52s
+            # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+            ansible_ssh_common_args: >-
+              -o StrictHostKeyChecking=accept-new
+              -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          children:
+            control_plane:
+              hosts:
+                cp-1:
+                  ansible_host: 89.169.144.198
+                  internal_ip: 10.10.1.31
+            workers:
+              vars:
+                ansible_ssh_common_args: >-
+                  -o StrictHostKeyChecking=accept-new
+                  -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+                  -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.144.198"
+              hosts:
+                worker-1:
+                  ansible_host: 10.10.2.25
+                  internal_ip: 10.10.2.25
+                worker-2:
+                  ansible_host: 10.10.3.32
+                  internal_ip: 10.10.3.32
+    EOT -> (known after apply)
+  ~ nodes                   = {
+      ~ cp-1     = {
+          ~ public_ip   = "89.169.144.198" -> (known after apply)
+            # (3 unchanged attributes hidden)
+        }
+        # (2 unchanged attributes hidden)
+    }
+yandex_vpc_address.control_plane: Destroying... [id=e9boi75g5f1bcjh1ldlt]
+yandex_vpc_address.control_plane: Destruction complete after 2s
+yandex_vpc_address.control_plane: Creating...
+yandex_vpc_address.control_plane: Creation complete after 1s [id=e9bubhrg0rk7d9ov51it]
+yandex_compute_instance.node["cp-1"]: Modifying... [id=fhmc5clpetbfurn04t8n]
+yandex_compute_instance.node["cp-1"]: Still modifying... [id=fhmc5clpetbfurn04t8n, 00m10s elapsed]
+yandex_compute_instance.node["cp-1"]: Modifications complete after 13s [id=fhmc5clpetbfurn04t8n]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 1 added, 1 changed, 1 destroyed.
+
+Outputs:
+
+app_url = "http://89.169.133.214/"
+control_plane_public_ip = "89.169.133.214"
+folder_id = "b1gabvo7h0vqf8vkt52s"
+grafana_url = "http://89.169.133.214/grafana/"
+ingress_ip = "89.169.133.214"
+inventory = <<EOT
+---
+# Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+# Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+all:
+  vars:
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+    k8s_apiserver_public_ip: 89.169.133.214
+    yc_folder_id: b1gabvo7h0vqf8vkt52s
+    # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+    ansible_ssh_common_args: >-
+      -o StrictHostKeyChecking=accept-new
+      -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+  children:
+    control_plane:
+      hosts:
+        cp-1:
+          ansible_host: 89.169.133.214
+          internal_ip: 10.10.1.31
+    workers:
+      vars:
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.133.214"
+      hosts:
+        worker-1:
+          ansible_host: 10.10.2.25
+          internal_ip: 10.10.2.25
+        worker-2:
+          ansible_host: 10.10.3.32
+          internal_ip: 10.10.3.32
+
+EOT
+nodes = {
+  "cp-1" = {
+    "internal_ip" = "10.10.1.31"
+    "public_ip" = "89.169.133.214"
+    "role" = "control-plane"
+    "zone" = "ru-central1-a"
+  }
+  "worker-1" = {
+    "internal_ip" = "10.10.2.25"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-d"
+  }
+  "worker-2" = {
+    "internal_ip" = "10.10.3.32"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-e"
+  }
+}
+
+# Замеры нового адреса, 19:50:59:
+89.169.133.214:22 {'баннер': 10}

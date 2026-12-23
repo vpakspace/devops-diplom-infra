@@ -9,9 +9,9 @@
 
 | Что | Где |
 |---|---|
-| Тестовое приложение | <http://89.169.156.181/> |
-| Grafana | <http://89.169.156.181/grafana/>: логин `viewer` (только просмотр), пароль в комментарии к сдаче |
-| Docker-образ | `cr.yandex/crpnfbpfueh722h37u8m/diplom-app:v1.0.1`, скачивается без авторизации |
+| Тестовое приложение | <http://89.169.133.214/> |
+| Grafana | <http://89.169.133.214/grafana/>: логин `viewer` (только просмотр), пароль в комментарии к сдаче |
+| Docker-образ | `cr.yandex/crpnfbpfueh722h37u8m/diplom-app:v1.0.2`, скачивается без авторизации |
 | Инфраструктура и Ansible | этот репозиторий |
 | Приложение, Dockerfile, CI/CD | [devops-diplom-app](https://github.com/vpakspace/devops-diplom-app) |
 | Конфигурация кластера | [devops-diplom-k8s](https://github.com/vpakspace/devops-diplom-k8s) |
@@ -49,9 +49,9 @@ flowchart LR
 | S3 backend, бакет создаётся Terraform | бакет с версиями и шифрованием KMS, блокировка lock-файлом | [bootstrap/main.tf](bootstrap/main.tf), [infra/backend.tf](infra/backend.tf) |
 | Бакет и основная инфраструктура в разных папках | `bootstrap/` и `infra/` | |
 | VPC с подсетями в разных зонах | `ru-central1-a`, `-d`, `-e` | [infra/network.tf](infra/network.tf) |
-| `destroy` и `apply` без ручных действий | 14 удалено, затем 14 создано пайплайном | [destroy](logs/06_destroy.log), [apply](logs/07_ci_apply_from_scratch.log) |
+| `destroy` и `apply` без ручных действий | 11 удалено, затем 11 создано пайплайном | [destroy](logs/11_destroy.log), [apply](logs/12_ci_apply_from_scratch.log) |
 | Минимальные ВМ, прерываемые worker'ы | 2 vCPU с долей 20-50 %, 4 ГБ | [infra/variables.tf](infra/variables.tf) |
-| Самостоятельная установка Kubernetes через Ansible | kubeadm 1.37.4, containerd 2.4.3, flannel | [ansible/](ansible), [лог](logs/04_ansible_site.log) |
+| Самостоятельная установка Kubernetes через Ansible | kubeadm 1.37.4, containerd 2.4.3, flannel | [ansible/](ansible), [лог](logs/13_ansible_from_scratch.log) |
 | Доступ в `~/.kube/config`, поды без ошибок | контекст `diplom` | [scripts/kubeconfig.sh](scripts/kubeconfig.sh), [проверка кластера](https://github.com/vpakspace/devops-diplom-k8s/blob/main/logs/02_verify.log) |
 | Приложение с Dockerfile и образ в реестре | nginx, Yandex Container Registry | [devops-diplom-app](https://github.com/vpakspace/devops-diplom-app) |
 | Prometheus, Grafana, Alertmanager, node_exporter | kube-prometheus 0.19 | [devops-diplom-k8s](https://github.com/vpakspace/devops-diplom-k8s) |
@@ -121,7 +121,7 @@ Pull request с планом:
 
 ![Apply после merge](img/04_run_apply.png)
 
-Создание стенда с нуля тем же пайплайном (`Plan: 14 to add`, [лог](logs/07_ci_apply_from_scratch.log)):
+Создание стенда с нуля тем же пайплайном (`Plan: 11 to add`, [лог](logs/12_ci_apply_from_scratch.log)):
 
 ![Apply с нуля](img/05_run_from_scratch.png)
 
@@ -130,11 +130,11 @@ Pull request с планом:
 [site.yml](ansible/site.yml) состоит из пяти plays:
 
 1. все ноды: модули ядра, sysctl, containerd с systemd cgroup driver, kubelet и kubeadm закреплённых версий;
-2. control plane: `kubeadm init` с публичным адресом в SAN сертификата, flannel, `kubeconfig`;
+2. control plane: правило iptables, закрывающее подам metadata-сервис, `kubeadm init` с публичным адресом
+   в SAN сертификата, flannel, `kubeconfig`;
 3. worker'ы: `kubeadm join`, метка `node-role.kubernetes.io/worker`;
 4. проверка: все ноды `Ready`, системные поды запущены;
-5. control plane: таймер запуска остановленных ВМ (см. ниже) и правило iptables, закрывающее подам
-   metadata-сервис.
+5. control plane: таймер запуска остановленных ВМ (см. ниже).
 
 Если `init` или `join` падает, нода сбрасывается (`kubeadm reset`), и повторный запуск начинает заново.
 Токен join в лог не выводится.
@@ -178,15 +178,25 @@ scripts/kubeconfig.sh && scripts/verify-infra.sh
 scripts/ci-secrets.sh                        # новые kubeconfig и адрес
 
 # 5. Релиз приложения (репозиторий devops-diplom-app), тег — следующий по номеру
-(cd ../app && git tag v1.0.2 && git push origin v1.0.2)
+(cd ../app && git tag v1.0.3 && git push origin v1.0.3)
 ```
 
 Здесь репозитории склонированы рядом в каталоги `infra`, `k8s` и `app`. Если стенд перед этим удаляли по
 разделу «Стоимость и удаление», сначала включить пайплайн: `gh workflow enable terraform`. CI не видит
 `local.auto.tfvars`: после смены адреса администратора нужно снова запустить `scripts/ci-secrets.sh`.
 
-Эта последовательность (без шага 1) пройдена после `terraform destroy`, когда в каталоге облака не осталось
-ни ВМ, ни сетей.
+Эта последовательность (без шага 1) пройдена на итоговой конфигурации после `terraform destroy`, когда в
+каталоге облака не осталось ни ВМ, ни сетей. Дважды понадобилось вмешаться:
+
+- новый статический адрес не отвечал с машины администратора ни по одному соединению, хотя ВМ загрузилась и
+  слушала SSH. Помогла замена адреса ([лог](logs/14_replace_address.log)):
+  `yc compute instance remove-one-to-one-nat --name cp-1 --network-interface-index 0`, затем
+  `terraform -chdir=infra apply -replace=yandex_vpc_address.control_plane`;
+- на шаге 4 `deploy.sh` один раз оборвался на `etcdserver: request timed out`: пока загружался образ Traefik,
+  запись на диск control plane задержалась на 13 с (`slow fdatasync` в логе etcd). Повторный запуск прошёл.
+
+После этого прогона правило для metadata перенесено в начало настройки control plane (накатано на стенд
+`ansible-playbook site.yml --tags start-stopped`).
 
 ## Прерываемые ВМ
 
@@ -196,7 +206,12 @@ metadata-сервиса токен аккаунта `diplom-operator`, нахо�
 запускает их. Ключей на ноде нет. Подам metadata-сервис закрыт: на той же ВМ стоит открытый в интернет
 Traefik, и без правила он тоже мог бы получить токен.
 
-Выключатель на `cp-1`: `sudo systemctl disable --now diplom-start-stopped.timer`.
+Проверено: `worker-2`, остановленную командой `yc`, таймер запустил меньше чем через 4 минуты, ещё через минуту
+нода вернулась в `Ready` ([лог](logs/16_timer_restart.log)). После перезагрузки `cp-1` правило и таймер
+встают сами, приложение и Grafana ответили через две с половиной минуты ([лог](logs/17_reboot_cp.log)).
+
+Выключатель на `cp-1`: `sudo systemctl disable --now diplom-start-stopped.timer`. Его стоит выключить и на время
+`apply`, который меняет параметры ВМ с остановкой, иначе таймер может запустить ВМ раньше времени.
 
 ## Решения и ограничения
 
@@ -236,7 +251,15 @@ terraform -chdir=bootstrap destroy
 |---|---|
 | [01_bootstrap_apply.log](logs/01_bootstrap_apply.log), [02_infra_apply.log](logs/02_infra_apply.log) | первое создание |
 | [03_verify_infra.log](logs/03_verify_infra.log) | проверка инфраструктуры |
-| [04_ansible_site.log](logs/04_ansible_site.log), [kubeadm-init.log](logs/kubeadm-init.log) | установка Kubernetes |
+| [04_ansible_site.log](logs/04_ansible_site.log) | первая установка Kubernetes |
+| [kubeadm-init.log](logs/kubeadm-init.log) | `kubeadm init` последней установки |
 | [05_ci_apply_pr1.log](logs/05_ci_apply_pr1.log) | `apply` после слияния pull request |
-| [06_destroy.log](logs/06_destroy.log), [07_ci_apply_from_scratch.log](logs/07_ci_apply_from_scratch.log) | удаление и создание с нуля |
+| [06_destroy.log](logs/06_destroy.log), [07_ci_apply_from_scratch.log](logs/07_ci_apply_from_scratch.log) | первое пересоздание, ещё с балансировщиком |
 | [08_replace_ingress_ip.log](logs/08_replace_ingress_ip.log), [09_nlb_diagnostics.log](logs/09_nlb_diagnostics.log), [10_ci_apply_no_nlb.log](logs/10_ci_apply_no_nlb.log) | разбор проблемы с NLB и его удаление |
+| [11_destroy.log](logs/11_destroy.log), [12_ci_apply_from_scratch.log](logs/12_ci_apply_from_scratch.log) | пересоздание на итоговой конфигурации |
+| [13_ansible_from_scratch.log](logs/13_ansible_from_scratch.log), [15_verify_from_scratch.log](logs/15_verify_from_scratch.log) | Kubernetes и проверка на новых ВМ |
+| [14_replace_address.log](logs/14_replace_address.log) | замена неотвечающего адреса |
+| [16_timer_restart.log](logs/16_timer_restart.log) | запуск остановленной ВМ таймером |
+| [17_reboot_cp.log](logs/17_reboot_cp.log) | перезагрузка control plane |
+
+Первые логи снимались до того, как роли аккаунтов были сокращены: действующий список в разделе 1.

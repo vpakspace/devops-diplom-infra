@@ -1,0 +1,280 @@
+
+PLAY [Подготовка нод] **********************************************************
+
+TASK [Ждём доступности SSH] ****************************************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Ждём окончания cloud-init] ***********************************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Собираем факты] **********************************************************
+ok: [cp-1]
+ok: [worker-1]
+ok: [worker-2]
+
+TASK [Проверяем cgroup v2 и отсутствие свопа (требования kubelet)] *************
+ok: [cp-1]
+ok: [worker-1]
+ok: [worker-2]
+
+TASK [Модули ядра для containerd и сети подов] *********************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Загружаем модули сейчас, не дожидаясь перезагрузки] **********************
+ok: [cp-1] => (item=overlay)
+ok: [worker-2] => (item=overlay)
+ok: [worker-1] => (item=overlay)
+ok: [cp-1] => (item=br_netfilter)
+ok: [worker-1] => (item=br_netfilter)
+ok: [worker-2] => (item=br_netfilter)
+
+TASK [Sysctl для маршрутизации трафика подов] **********************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Применяем sysctl] ********************************************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Каталог для настроек journald] *******************************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Ограничиваем журнал systemd (диск control plane — 10 ГБ)] ****************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Перезапускаем journald после изменения лимита] ***************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Базовые пакеты для HTTPS-репозиториев] ***********************************
+ok: [worker-2]
+ok: [worker-1]
+ok: [cp-1]
+
+TASK [Каталог для ключей репозиториев] *****************************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Ключ репозитория Docker (в нём containerd.io)] ***************************
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Репозиторий Docker] ******************************************************
+changed: [worker-1]
+changed: [worker-2]
+changed: [cp-1]
+
+TASK [Ключ репозитория Kubernetes] *********************************************
+changed: [cp-1]
+changed: [worker-1]
+changed: [worker-2]
+
+TASK [Репозиторий Kubernetes] **************************************************
+changed: [worker-1]
+changed: [worker-2]
+changed: [cp-1]
+
+TASK [Ставим containerd, kubelet, kubeadm и crictl закреплённых версий] ********
+changed: [worker-1]
+changed: [worker-2]
+changed: [cp-1]
+
+TASK [Фиксируем версии пакетов (hold)] *****************************************
+changed: [cp-1] => (item=containerd.io)
+changed: [worker-1] => (item=containerd.io)
+changed: [worker-2] => (item=containerd.io)
+changed: [cp-1] => (item=kubelet)
+changed: [worker-1] => (item=kubelet)
+changed: [cp-1] => (item=kubeadm)
+changed: [worker-2] => (item=kubelet)
+changed: [cp-1] => (item=cri-tools)
+changed: [worker-1] => (item=kubeadm)
+changed: [worker-2] => (item=kubeadm)
+changed: [worker-1] => (item=cri-tools)
+changed: [worker-2] => (item=cri-tools)
+
+TASK [Версия pause-образа для этой версии Kubernetes] **************************
+ok: [cp-1]
+ok: [worker-1]
+ok: [worker-2]
+
+TASK [Стандартная конфигурация containerd] *************************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Пишем config.toml] *******************************************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Настройка crictl на containerd] ******************************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Перезапуск containerd сразу, до следующих задач] *************************
+
+TASK [Перезапуск containerd сразу, до следующих задач] *************************
+
+TASK [Перезапуск containerd сразу, до следующих задач] *************************
+
+RUNNING HANDLER [Перезапустить containerd] *************************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+
+TASK [Служба containerd запущена и включена] ***********************************
+ok: [cp-1]
+ok: [worker-2]
+ok: [worker-1]
+
+TASK [Конфиг действует (systemd cgroup, pause как у kubeadm)] ******************
+ok: [cp-1]
+ok: [worker-1]
+ok: [worker-2]
+
+PLAY [Control plane] ***********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [cp-1]
+
+TASK [Ставим kubectl] **********************************************************
+changed: [cp-1]
+
+TASK [Фиксируем версию kubectl (hold)] *****************************************
+changed: [cp-1]
+
+TASK [Конфигурация kubeadm] ****************************************************
+changed: [cp-1]
+
+TASK [Запускаем kubeadm init] **************************************************
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC POLL on cp-1: jid=j326153775940.3776 started=True finished=False
+ASYNC OK on cp-1: jid=j326153775940.3776
+changed: [cp-1]
+
+TASK [Сохраняем вывод kubeadm init в logs/ (без токена и хэша CA)] *************
+changed: [cp-1 -> localhost]
+
+TASK [Каталог ~/.kube пользователя] ********************************************
+changed: [cp-1]
+
+TASK [Файл kubeconfig пользователю ansible] ************************************
+changed: [cp-1]
+
+TASK [Манифест flannel] ********************************************************
+changed: [cp-1]
+
+TASK [Применяем flannel] *******************************************************
+changed: [cp-1]
+
+TASK [Читаем admin.conf для машины администратора] *****************************
+ok: [cp-1]
+
+TASK [Кладём kubeconfig в ansible/kubeconfig (API по публичному адресу)] *******
+changed: [cp-1 -> localhost]
+
+PLAY [Присоединение worker'ов] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [worker-1]
+ok: [worker-2]
+
+TASK [Токен и команда join (одна на всех)] *************************************
+changed: [worker-1 -> cp-1(89.169.133.214)]
+
+TASK [Присоединяем ноду] *******************************************************
+ASYNC OK on worker-1: jid=None
+changed: [worker-1]
+ASYNC OK on worker-2: jid=None
+changed: [worker-2]
+
+TASK [Роль worker] *************************************************************
+changed: [worker-2 -> cp-1(89.169.133.214)]
+changed: [worker-1 -> cp-1(89.169.133.214)]
+
+PLAY [Проверка кластера] *******************************************************
+
+TASK [Ждём, пока все ноды станут Ready] ****************************************
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (40 retries left).
+ok: [cp-1]
+
+TASK [Все системные поды запущены] *********************************************
+ok: [cp-1]
+
+TASK [Список нод с ролями] *****************************************************
+ok: [cp-1]
+
+TASK [Итог] ********************************************************************
+ok: [cp-1] => {
+    "msg": [
+        "NAME       STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION              CONTAINER-RUNTIME",
+        "cp-1       Ready    control-plane   109s   v1.37.4   10.10.1.31    <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
+        "worker-1   Ready    worker          37s    v1.37.4   10.10.2.25    <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
+        "worker-2   Ready    worker          35s    v1.37.4   10.10.3.32    <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
+        "",
+        "kube-flannel   kube-flannel-ds-d6w6k          1/1   Running   0             62s",
+        "kube-flannel   kube-flannel-ds-p9l79          1/1   Running   0             36s",
+        "kube-flannel   kube-flannel-ds-vjn68          1/1   Running   0             34s",
+        "kube-system    coredns-559f6c778d-fd588       1/1   Running   0             62s",
+        "kube-system    coredns-559f6c778d-hz8bk       1/1   Running   0             62s",
+        "kube-system    etcd-cp-1                      1/1   Running   0             107s",
+        "kube-system    kube-apiserver-cp-1            1/1   Running   0             107s",
+        "kube-system    kube-controller-manager-cp-1   1/1   Running   1 (91s ago)   104s",
+        "kube-system    kube-proxy-6n6vv               1/1   Running   0             62s",
+        "kube-system    kube-proxy-87zw9               1/1   Running   0             36s",
+        "kube-system    kube-proxy-blzwh               1/1   Running   0             34s",
+        "kube-system    kube-scheduler-cp-1            1/1   Running   1 (83s ago)   104s"
+    ]
+}
+
+PLAY [Запуск остановленных прерываемых ВМ] *************************************
+
+TASK [Юнит, закрывающий подам metadata-сервис] *********************************
+changed: [cp-1]
+
+TASK [Metadata из подов закрыта] ***********************************************
+changed: [cp-1]
+
+TASK [Скрипт запуска] **********************************************************
+changed: [cp-1]
+
+TASK [Юниты systemd] ***********************************************************
+changed: [cp-1] => (item=diplom-start-stopped.service)
+changed: [cp-1] => (item=diplom-start-stopped.timer)
+
+TASK [Таймер включён] **********************************************************
+changed: [cp-1]
+
+TASK [Запуск проходит (токен из metadata и доступ к API)] **********************
+ok: [cp-1]
+
+PLAY RECAP *********************************************************************
+cp-1                       : ok=48   changed=29   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+worker-1                   : ok=30   changed=17   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+worker-2                   : ok=29   changed=16   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

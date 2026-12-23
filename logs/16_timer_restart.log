@@ -1,0 +1,8 @@
+# Прерываемая ВМ остановлена вручную; дальше запускать её должен только таймер на cp-1.
+$ yc compute instance stop --name worker-2
+20:12:28 worker-2: STOPPED
+20:16:27 worker-2: PROVISIONING (через 265 с после начала остановки)
+20:17:26 нода worker-2: Ready, ВМ: RUNNING
+
+$ journalctl -u diplom-start-stopped.service   # на cp-1, за время проверки (UTC)
+2026-12-23T13:16:17+00:00 cp-1 diplom-start-stopped[10777]: запускаю worker-2
