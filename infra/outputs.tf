@@ -8,7 +8,6 @@ locals {
     }
   }
   control_plane_ip = yandex_vpc_address.control_plane.external_ipv4_address[0].address
-  ingress_ip       = yandex_vpc_address.ingress.external_ipv4_address[0].address
 }
 
 output "folder_id" {
@@ -26,16 +25,16 @@ output "control_plane_public_ip" {
 }
 
 output "ingress_ip" {
-  description = "Адрес балансировщика: приложение и Grafana"
-  value       = local.ingress_ip
+  description = "Адрес входа по HTTP: приложение и Grafana (Traefik на control plane)"
+  value       = local.control_plane_ip
 }
 
 output "app_url" {
-  value = "http://${local.ingress_ip}/"
+  value = "http://${local.control_plane_ip}/"
 }
 
 output "grafana_url" {
-  value = "http://${local.ingress_ip}/grafana/"
+  value = "http://${local.control_plane_ip}/grafana/"
 }
 
 # scripts/inventory.sh пишет это в ansible/inventory.yml

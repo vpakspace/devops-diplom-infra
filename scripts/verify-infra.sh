@@ -24,7 +24,6 @@ expect "прерываемых ВМ" \
   "$(yc_list compute instance list | json 'sum(bool(i.get("scheduling_policy",{}).get("preemptible")) for i in d)')" 2
 expect "ВМ с публичным адресом" \
   "$(yc_list compute instance list | json 'sum("one_to_one_nat" in i["network_interfaces"][0]["primary_v4_address"] for i in d)')" 1
-expect "балансировщик" "$(yc_list load-balancer network-load-balancer list | json 'd[0]["status"] if d else "нет"')" ACTIVE
 
 key="$HOME/.ssh/yc_devops_diplom"
 ssh_opts=(-i "$key" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes

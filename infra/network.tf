@@ -36,18 +36,10 @@ resource "yandex_vpc_subnet" "diplom" {
   route_table_id = each.value.nat ? yandex_vpc_route_table.nat.id : null
 }
 
-# Статические адреса: переживают остановку ВМ, ссылки и kubeconfig не меняются.
+# Статический адрес control plane: переживает остановку ВМ, ссылки и kubeconfig не меняются.
+# На нём же порт 80 — приложение и Grafana (Traefik).
 resource "yandex_vpc_address" "control_plane" {
   name   = "diplom-control-plane"
-  labels = local.labels
-
-  external_ipv4_address {
-    zone_id = "ru-central1-a"
-  }
-}
-
-resource "yandex_vpc_address" "ingress" {
-  name   = "diplom-ingress"
   labels = local.labels
 
   external_ipv4_address {
@@ -60,8 +52,7 @@ resource "yandex_vpc_address" "ingress" {
 #
 # SSH — только с машины администратора. API (6443) открыт в интернет: у раннеров
 # GitHub Actions нет постоянных адресов, доступ защищён сертификатами и токенами.
-# Порт 80 — для балансировщика (он сохраняет адрес клиента, и его проверки
-# доступности тоже приходят на 80).
+# Порт 80 открыт в интернет: приложение и Grafana.
 ###############################################################################
 
 resource "yandex_vpc_security_group" "nodes" {
@@ -86,7 +77,7 @@ resource "yandex_vpc_security_group" "nodes" {
 
   ingress {
     protocol       = "TCP"
-    description    = "HTTP через сетевой балансировщик и его проверки доступности"
+    description    = "HTTP: приложение и Grafana через Traefik"
     v4_cidr_blocks = ["0.0.0.0/0"]
     port           = 80
   }

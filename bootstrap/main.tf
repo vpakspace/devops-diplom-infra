@@ -5,14 +5,13 @@
 ###############################################################################
 
 locals {
-  # Провайдер основной конфигурации: ВМ, сеть, NAT-шлюз, адреса, SG, балансировщик.
+  # Провайдер основной конфигурации: ВМ, сеть, NAT-шлюз, адреса, SG.
   terraform_roles = [
     "compute.editor",
     "vpc.privateAdmin",
     "vpc.publicAdmin",
     "vpc.securityGroups.admin",
     "vpc.gateways.editor",
-    "load-balancer.editor",
   ]
 }
 
