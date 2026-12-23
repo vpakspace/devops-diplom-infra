@@ -2,12 +2,8 @@ OK    ВМ в статусе RUNNING: 3
 OK    зон с подсетями: 3
 OK    прерываемых ВМ: 2
 OK    ВМ с публичным адресом: 1
-OK    балансировщик: ACTIVE
-Warning: Permanently added '89.169.159.170' (ED25519) to the list of known hosts.
 OK    SSH и выход в интернет: cp-1
-Warning: Permanently added '10.10.2.5' (ED25519) to the list of known hosts.
 OK    SSH и выход в интернет: worker-1
-Warning: Permanently added '10.10.3.21' (ED25519) to the list of known hosts.
 OK    SSH и выход в интернет: worker-2
 
-API: https://89.169.159.170:6443   ingress: http://89.169.144.54/
+API: https://89.169.156.181:6443   ingress: http://89.169.156.181/

@@ -1,0 +1,158 @@
+yandex_vpc_network.diplom: Refreshing state... [id=enp30c7njch9bm5ff79p]
+yandex_vpc_gateway.nat: Refreshing state... [id=enpkq16eg2qvsj8dumq7]
+data.yandex_compute_image.os: Reading...
+yandex_vpc_address.ingress: Refreshing state... [id=e9bqgbi9sjngcgmm8vun]
+yandex_vpc_address.control_plane: Refreshing state... [id=e9brrmrvqui0vm87b83a]
+data.yandex_compute_image.os: Read complete after 1s [id=fd8fibugoat97t3v014f]
+yandex_vpc_route_table.nat: Refreshing state... [id=enpfr9d52c2knocd698p]
+yandex_vpc_security_group.nodes: Refreshing state... [id=enpsd3kaempm4scgiijj]
+yandex_vpc_subnet.diplom["ru-central1-e"]: Refreshing state... [id=ajci15co7lfaknb4ajer]
+yandex_vpc_subnet.diplom["ru-central1-a"]: Refreshing state... [id=e9b842br3hk66df052gm]
+yandex_vpc_subnet.diplom["ru-central1-d"]: Refreshing state... [id=fl8v96cp0b6lus7dad8c]
+yandex_compute_instance.node["worker-2"]: Refreshing state... [id=bg0pij6lker0cgoavmd3]
+yandex_compute_instance.node["cp-1"]: Refreshing state... [id=fhmrcq61h3cmtt65uahc]
+yandex_compute_instance.node["worker-1"]: Refreshing state... [id=fv45epg9jq6niv9sgohv]
+yandex_lb_target_group.workers: Refreshing state... [id=enpotbvgn8639f0140c3]
+yandex_lb_network_load_balancer.ingress: Refreshing state... [id=enpfio1l4abhtd90fu4h]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # yandex_lb_network_load_balancer.ingress will be replaced, as requested
+-/+ resource "yandex_lb_network_load_balancer" "ingress" {
+      ~ allow_zonal_shift   = false -> (known after apply)
+      ~ created_at          = "2026-12-23T10:30:35Z" -> (known after apply)
+      ~ deletion_protection = false -> (known after apply)
+      ~ folder_id           = "b1gabvo7h0vqf8vkt52s" -> (known after apply)
+      ~ id                  = "enpfio1l4abhtd90fu4h" -> (known after apply)
+        name                = "diplom-ingress"
+      ~ region_id           = "ru-central1" -> (known after apply)
+        # (3 unchanged attributes hidden)
+
+      - listener {
+          - name        = "http" -> null
+          - port        = 80 -> null
+          - protocol    = "tcp" -> null
+          - target_port = 80 -> null
+
+          - external_address_spec {
+              - address    = "89.169.140.101" -> null
+              - ip_version = "ipv4" -> null
+            }
+        }
+      + listener {
+          + name        = "http"
+          + port        = 80
+          + protocol    = (known after apply)
+          + target_port = 80
+
+          + external_address_spec {
+              + address    = (known after apply)
+              + ip_version = "ipv4"
+            }
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # yandex_vpc_address.ingress will be replaced, as requested
+-/+ resource "yandex_vpc_address" "ingress" {
+      ~ created_at          = "2026-12-23T10:29:44Z" -> (known after apply)
+      ~ deletion_protection = false -> (known after apply)
+      ~ folder_id           = "b1gabvo7h0vqf8vkt52s" -> (known after apply)
+      ~ id                  = "e9bqgbi9sjngcgmm8vun" -> (known after apply)
+        name                = "diplom-ingress"
+      ~ reserved            = true -> (known after apply)
+      ~ used                = true -> (known after apply)
+        # (2 unchanged attributes hidden)
+
+      ~ external_ipv4_address {
+          ~ address                  = "89.169.140.101" -> (known after apply)
+          + ddos_protection_provider = (known after apply)
+          + outgoing_smtp_capability = (known after apply)
+            # (1 unchanged attribute hidden)
+        }
+    }
+
+Plan: 2 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  ~ app_url                 = "http://89.169.140.101/" -> (known after apply)
+  ~ grafana_url             = "http://89.169.140.101/grafana/" -> (known after apply)
+  ~ ingress_ip              = "89.169.140.101" -> (known after apply)
+yandex_lb_network_load_balancer.ingress: Destroying... [id=enpfio1l4abhtd90fu4h]
+yandex_lb_network_load_balancer.ingress: Destruction complete after 4s
+yandex_vpc_address.ingress: Destroying... [id=e9bqgbi9sjngcgmm8vun]
+yandex_vpc_address.ingress: Destruction complete after 2s
+yandex_vpc_address.ingress: Creating...
+yandex_vpc_address.ingress: Creation complete after 1s [id=e9bbv34deni6tbaoe1ou]
+yandex_lb_network_load_balancer.ingress: Creating...
+yandex_lb_network_load_balancer.ingress: Creation complete after 3s [id=enp769hc3nukgp7jk1qc]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 2 added, 0 changed, 2 destroyed.
+
+Outputs:
+
+app_url = "http://51.250.0.246/"
+control_plane_public_ip = "89.169.156.181"
+folder_id = "b1gabvo7h0vqf8vkt52s"
+grafana_url = "http://51.250.0.246/grafana/"
+ingress_ip = "51.250.0.246"
+inventory = <<EOT
+---
+# Сгенерировано из terraform output (scripts/inventory.sh). Не редактировать вручную.
+# Control plane доступен по публичному адресу, worker'ы — через него как через бастион.
+all:
+  vars:
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ~/.ssh/yc_devops_diplom
+    k8s_apiserver_public_ip: 89.169.156.181
+    # Отдельный known_hosts: после пересоздания стенда ключи хостов другие.
+    ansible_ssh_common_args: >-
+      -o StrictHostKeyChecking=accept-new
+      -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+  children:
+    control_plane:
+      hosts:
+        cp-1:
+          ansible_host: 89.169.156.181
+          internal_ip: 10.10.1.11
+    workers:
+      vars:
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom
+          -o ProxyCommand="ssh -i ~/.ssh/yc_devops_diplom -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=~/.ssh/known_hosts_devops_diplom -W %h:%p -q ansible@89.169.156.181"
+      hosts:
+        worker-1:
+          ansible_host: 10.10.2.3
+          internal_ip: 10.10.2.3
+        worker-2:
+          ansible_host: 10.10.3.7
+          internal_ip: 10.10.3.7
+
+EOT
+nodes = {
+  "cp-1" = {
+    "internal_ip" = "10.10.1.11"
+    "public_ip" = "89.169.156.181"
+    "role" = "control-plane"
+    "zone" = "ru-central1-a"
+  }
+  "worker-1" = {
+    "internal_ip" = "10.10.2.3"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-d"
+  }
+  "worker-2" = {
+    "internal_ip" = "10.10.3.7"
+    "public_ip" = ""
+    "role" = "worker"
+    "zone" = "ru-central1-e"
+  }
+}

@@ -1,0 +1,9 @@
+Plan: 0 to add, 1 to change, 3 to destroy.
+yandex_lb_network_load_balancer.ingress: Destroying... [id=enp769hc3nukgp7jk1qc]
+yandex_lb_network_load_balancer.ingress: Destruction complete after 4s
+yandex_vpc_address.ingress: Destroying... [id=e9bbv34deni6tbaoe1ou]
+yandex_lb_target_group.workers: Destroying... [id=enpotbvgn8639f0140c3]
+yandex_vpc_address.ingress: Destruction complete after 1s
+yandex_lb_target_group.workers: Destruction complete after 2s
+yandex_vpc_security_group.nodes: Modifications complete after 1s [id=enpsd3kaempm4scgiijj]
+Apply complete! Resources: 0 added, 1 changed, 3 destroyed.

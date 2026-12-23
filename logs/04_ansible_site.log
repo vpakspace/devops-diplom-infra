@@ -8,13 +8,13 @@ ok: [worker-1]
 
 TASK [Ждём окончания cloud-init] ***********************************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Собираем факты] **********************************************************
+ok: [worker-2]
 ok: [cp-1]
 ok: [worker-1]
-ok: [worker-2]
 
 TASK [Проверяем cgroup v2 и отсутствие свопа (требования kubelet)] *************
 ok: [cp-1]
@@ -22,127 +22,133 @@ ok: [worker-1]
 ok: [worker-2]
 
 TASK [Модули ядра для containerd и сети подов] *********************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Загружаем модули сейчас, не дожидаясь перезагрузки] **********************
 ok: [cp-1] => (item=overlay)
-ok: [worker-1] => (item=overlay)
 ok: [worker-2] => (item=overlay)
 ok: [cp-1] => (item=br_netfilter)
-ok: [worker-1] => (item=br_netfilter)
 ok: [worker-2] => (item=br_netfilter)
+ok: [worker-1] => (item=overlay)
+ok: [worker-1] => (item=br_netfilter)
 
 TASK [Sysctl для маршрутизации трафика подов] **********************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Применяем sysctl] ********************************************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Каталог для настроек journald] *******************************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Ограничиваем журнал systemd (диск control plane — 10 ГБ)] ****************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Перезапускаем journald после изменения лимита] ***************************
-skipping: [cp-1]
-skipping: [worker-1]
-skipping: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Базовые пакеты для HTTPS-репозиториев] ***********************************
-ok: [cp-1]
 ok: [worker-2]
 ok: [worker-1]
+ok: [cp-1]
 
 TASK [Каталог для ключей репозиториев] *****************************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Ключ репозитория Docker (в нём containerd.io)] ***************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Репозиторий Docker] ******************************************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [worker-2]
+changed: [worker-1]
+changed: [cp-1]
 
 TASK [Ключ репозитория Kubernetes] *********************************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Репозиторий Kubernetes] **************************************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [worker-2]
+changed: [worker-1]
+changed: [cp-1]
 
 TASK [Ставим containerd, kubelet, kubeadm и crictl закреплённых версий] ********
-ok: [worker-1]
-ok: [worker-2]
-ok: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
+changed: [cp-1]
 
 TASK [Фиксируем версии пакетов (hold)] *****************************************
-ok: [cp-1] => (item=containerd.io)
-ok: [worker-1] => (item=containerd.io)
-ok: [worker-2] => (item=containerd.io)
-ok: [cp-1] => (item=kubelet)
-ok: [worker-1] => (item=kubelet)
-ok: [worker-2] => (item=kubelet)
-ok: [cp-1] => (item=kubeadm)
-ok: [worker-1] => (item=kubeadm)
-ok: [worker-2] => (item=kubeadm)
-ok: [cp-1] => (item=cri-tools)
-ok: [worker-1] => (item=cri-tools)
-ok: [worker-2] => (item=cri-tools)
+changed: [cp-1] => (item=containerd.io)
+changed: [worker-2] => (item=containerd.io)
+changed: [cp-1] => (item=kubelet)
+changed: [worker-2] => (item=kubelet)
+changed: [worker-1] => (item=containerd.io)
+changed: [cp-1] => (item=kubeadm)
+changed: [worker-2] => (item=kubeadm)
+changed: [cp-1] => (item=cri-tools)
+changed: [worker-2] => (item=cri-tools)
+changed: [worker-1] => (item=kubelet)
+changed: [worker-1] => (item=kubeadm)
+changed: [worker-1] => (item=cri-tools)
 
 TASK [Версия pause-образа для этой версии Kubernetes] **************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Стандартная конфигурация containerd] *************************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Пишем config.toml] *******************************************************
-ok: [cp-1]
-ok: [worker-2]
-ok: [worker-1]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [crictl работает с containerd без параметров] *****************************
-ok: [cp-1]
-ok: [worker-1]
-ok: [worker-2]
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [Перезапуск containerd сразу, до следующих задач] *************************
 
 TASK [Перезапуск containerd сразу, до следующих задач] *************************
 
 TASK [Перезапуск containerd сразу, до следующих задач] *************************
+
+RUNNING HANDLER [Перезапустить containerd] *************************************
+changed: [cp-1]
+changed: [worker-2]
+changed: [worker-1]
 
 TASK [containerd запущен и включён] ********************************************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 TASK [Конфиг действует (systemd cgroup, pause как у kubeadm)] ******************
 ok: [cp-1]
-ok: [worker-1]
 ok: [worker-2]
+ok: [worker-1]
 
 PLAY [Control plane] ***********************************************************
 
@@ -158,14 +164,13 @@ changed: [cp-1]
 TASK [Конфигурация kubeadm] ****************************************************
 changed: [cp-1]
 
-TASK [kubeadm init] ************************************************************
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC POLL on cp-1: jid=j484252352367.5106 started=True finished=False
-ASYNC OK on cp-1: jid=j484252352367.5106
+TASK [Запускаем kubeadm init] **************************************************
+ASYNC POLL on cp-1: jid=j364266460102.3614 started=True finished=False
+ASYNC POLL on cp-1: jid=j364266460102.3614 started=True finished=False
+ASYNC POLL on cp-1: jid=j364266460102.3614 started=True finished=False
+ASYNC POLL on cp-1: jid=j364266460102.3614 started=True finished=False
+ASYNC POLL on cp-1: jid=j364266460102.3614 started=True finished=False
+ASYNC OK on cp-1: jid=j364266460102.3614
 changed: [cp-1]
 
 TASK [Сохраняем вывод kubeadm init в logs/ (без токена и хэша CA)] *************
@@ -192,56 +197,68 @@ changed: [cp-1 -> localhost]
 PLAY [Присоединение worker'ов] *************************************************
 
 TASK [Gathering Facts] *********************************************************
-ok: [worker-2]
 ok: [worker-1]
+ok: [worker-2]
 
 TASK [Токен и команда join (одна на всех)] *************************************
-changed: [worker-1 -> cp-1(89.169.159.170)]
+changed: [worker-1 -> cp-1(89.169.156.181)]
 
-TASK [kubeadm join] ************************************************************
+TASK [Присоединяем ноду] *******************************************************
 ASYNC OK on worker-2: jid=None
 changed: [worker-2]
 ASYNC OK on worker-1: jid=None
 changed: [worker-1]
 
+TASK [Роль worker] *************************************************************
+changed: [worker-2 -> cp-1(89.169.156.181)]
+changed: [worker-1 -> cp-1(89.169.156.181)]
+
 PLAY [Проверка кластера] *******************************************************
 
 TASK [Ждём, пока все ноды станут Ready] ****************************************
 FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (40 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (39 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (38 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (37 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (36 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (35 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (34 retries left).
+FAILED - RETRYING: [cp-1]: Ждём, пока все ноды станут Ready (33 retries left).
 ok: [cp-1]
-
-TASK [Роль worker (для kubectl get nodes и селекторов)] ************************
-changed: [cp-1] => (item=worker-1)
-changed: [cp-1] => (item=worker-2)
 
 TASK [Все системные поды запущены] *********************************************
 FAILED - RETRYING: [cp-1]: Все системные поды запущены (40 retries left).
+FAILED - RETRYING: [cp-1]: Все системные поды запущены (39 retries left).
+ok: [cp-1]
+
+TASK [Список нод с ролями] *****************************************************
 ok: [cp-1]
 
 TASK [Итог] ********************************************************************
 ok: [cp-1] => {
     "msg": [
-        "cp-1       Ready   control-plane   89s   v1.37.4",
-        "worker-1   Ready   <none>          32s   v1.37.4",
-        "worker-2   Ready   <none>          32s   v1.37.4",
+        "NAME       STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION              CONTAINER-RUNTIME",
+        "cp-1       Ready    control-plane   3m49s   v1.37.4   10.10.1.11    <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
+        "worker-1   Ready    worker          2m58s   v1.37.4   10.10.2.3     <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
+        "worker-2   Ready    worker          2m58s   v1.37.4   10.10.3.7     <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic (amd64)   containerd://2.4.3",
         "",
-        "kube-flannel   kube-flannel-ds-7rw9v          1/1   Running   0             77s",
-        "kube-flannel   kube-flannel-ds-9wgj5          1/1   Running   0             48s",
-        "kube-flannel   kube-flannel-ds-dm4ln          1/1   Running   1 (6s ago)    48s",
-        "kube-system    coredns-559f6c778d-bgncs       1/1   Running   0             82s",
-        "kube-system    coredns-559f6c778d-f5z7f       1/1   Running   0             82s",
-        "kube-system    etcd-cp-1                      1/1   Running   0             103s",
-        "kube-system    kube-apiserver-cp-1            1/1   Running   0             101s",
-        "kube-system    kube-controller-manager-cp-1   1/1   Running   0             101s",
-        "kube-system    kube-proxy-gsbj4               1/1   Running   0             82s",
-        "kube-system    kube-proxy-ltjql               1/1   Running   0             48s",
-        "kube-system    kube-proxy-s5w7r               1/1   Running   0             48s",
-        "kube-system    kube-scheduler-cp-1            1/1   Running   1 (85s ago)   101s"
+        "kube-flannel   kube-flannel-ds-4pk62          1/1   Running   1 (7s ago)   2m57s",
+        "kube-flannel   kube-flannel-ds-vprx4          1/1   Running   0            2m57s",
+        "kube-flannel   kube-flannel-ds-w7stg          1/1   Running   0            3m23s",
+        "kube-system    coredns-559f6c778d-4n9j9       1/1   Running   0            3m39s",
+        "kube-system    coredns-559f6c778d-mmwqn       1/1   Running   0            3m39s",
+        "kube-system    etcd-cp-1                      1/1   Running   0            3m47s",
+        "kube-system    kube-apiserver-cp-1            1/1   Running   0            3m47s",
+        "kube-system    kube-controller-manager-cp-1   1/1   Running   0            3m47s",
+        "kube-system    kube-proxy-n8df6               1/1   Running   0            2m57s",
+        "kube-system    kube-proxy-qv9w9               1/1   Running   0            3m39s",
+        "kube-system    kube-proxy-vv4xw               1/1   Running   0            2m57s",
+        "kube-system    kube-scheduler-cp-1            1/1   Running   0            3m47s"
     ]
 }
 
 PLAY RECAP *********************************************************************
-cp-1                       : ok=40   changed=11   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
-worker-1                   : ok=27   changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
-worker-2                   : ok=26   changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+cp-1                       : ok=42   changed=24   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+worker-1                   : ok=30   changed=17   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+worker-2                   : ok=29   changed=16   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
 
