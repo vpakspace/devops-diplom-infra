@@ -1,9 +1,23 @@
-# Перезагрузка control plane: правило metadata, таймер и кластер должны вернуться сами.
+# Перезагрузка control plane: оба правила metadata, таймер и кластер должны вернуться сами.
 $ yc compute instance restart --name cp-1
-20:43:36 новая загрузка: да, нод Ready: 3, приложение: 200, grafana: 200, через 146 с
+05:59:07 новая загрузка: да, нод Ready: 3, приложение: 200, grafana: 200, через 195 с
 
-$ на cp-1 после перезагрузки
+$ на cp-1 после перезагрузки (запуск таймера после загрузки сделал он сам, через минуту)
 -P PREROUTING ACCEPT
+-P OUTPUT ACCEPT
 -A PREROUTING -d 169.254.169.254/32 -j DROP
+-A OUTPUT -d 169.254.169.254/32 -p tcp -m tcp --tcp-flags FIN,SYN,RST,ACK SYN -m owner ! --uid-owner 0 -m owner ! --uid-owner 48177 -j DROP
 active active active
 enabled enabled
+48177
+2026-12-23T22:57:24+00:00 cp-1 systemd[1]: Starting diplom-start-stopped.service - Запуск остановленных прерываемых ВМ диплома...
+2026-12-23T22:57:25+00:00 cp-1 systemd[1]: diplom-start-stopped.service: Deactivated successfully.
+2026-12-23T22:57:25+00:00 cp-1 systemd[1]: Finished diplom-start-stopped.service - Запуск остановленных прерываемых ВМ диплома.
+Result=success
+ExecMainStatus=0
+
+$ доступ к metadata после перезагрузки (запрашивается только id ВМ)
+под в сети ноды (uid 65534): закрыта
+на ноде от nobody: закрыта
+на ноде от root: доступна
+процесс с uid 999: закрыта
