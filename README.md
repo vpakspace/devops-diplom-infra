@@ -18,6 +18,10 @@
 | Pull request с планом Terraform | [#1](https://github.com/vpakspace/devops-diplom-infra/pull/1) |
 | Пайплайны | [terraform](https://github.com/vpakspace/devops-diplom-infra/actions/workflows/terraform.yml), [ci приложения](https://github.com/vpakspace/devops-diplom-app/actions/workflows/ci.yml) |
 
+**Если на дашбордах Grafana нет данных,** подождите несколько минут и обновите страницу. Так бывает сразу после
+остановки `worker-2`: на ней работает единственный под Prometheus. Облако само останавливает прерываемые ВМ не реже
+раза в сутки, а таймер проверяет их раз в 5 минут и запускает снова ([подробнее](#прерываемые-вм)).
+
 ## Схема
 
 ```mermaid
